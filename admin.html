@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة YIIM Boutique — المخزون والطلبيات والصور</title>
+  <link rel="icon" type="image/jpeg" href="/assets/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <!-- Login Screen -->
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <img src="/assets/logo.jpg" alt="YIIM Boutique" class="login-logo js-admin-logo" />
+      <h1 class="login-title">YIIM Boutique</h1>
+      <p class="login-subtitle">لوحة إدارة المنتجات، الصور، المخزون والطلبيات</p>
+
+      <form id="loginForm" class="login-form">
+        <div class="field">
+          <label for="loginUsername">اسم المستخدم</label>
+          <input type="text" id="loginUsername" value="admin" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">كلمة المرور</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <div class="alert-error" id="loginError" hidden></div>
+        <button type="submit" class="btn btn-primary full-width" id="loginSubmitBtn">دخول إلى لوحة التحكم</button>
+      </form>
+
+      <a href="/" class="back-store-link">← العودة إلى المتجر</a>
+    </div>
+  </section>
+
+  <!-- Dashboard App -->
+  <div class="admin-app" id="adminApp" hidden>
+    <!-- Top Bar -->
+    <header class="admin-header">
+      <div class="admin-container header-row">
+        <div class="admin-brand">
+          <img src="/assets/logo.jpg" alt="YIIM" class="header-logo js-admin-logo" />
+          <div>
+            <div class="header-title">إدارة YIIM Boutique</div>
+            <div class="header-sub">قاعدة البيانات المباشرة (SQLite)</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <a href="/" target="_blank" class="btn btn-outline btn-sm">معاينة المتجر ↗</a>
+          <button type="button" class="btn btn-ghost btn-sm" id="refreshBtn">تحديث</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="logoutBtn">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-container admin-main">
+      <!-- KPI Cards -->
+      <section class="kpi-grid" aria-label="إحصائيات المتجر">
+        <article class="kpi-card kpi-highlight">
+          <div class="kpi-label">طلبيات جديدة</div>
+          <div class="kpi-value" id="kpiNewOrders">0</div>
+          <div class="kpi-meta">من إجمالي <strong id="kpiTotalOrders">0</strong> طلبية</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">إجمالي المبيعات (بدون الملغاة)</div>
+          <div class="kpi-value" id="kpiRevenue">0 دج</div>
+          <div class="kpi-meta">يشمل قيمة الطلبيات والتوصيل</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">المنتجات والمخزون (Stock)</div>
+          <div class="kpi-value" id="kpiStockUnits">0 قطعة</div>
+          <div class="kpi-meta">موزعة على <strong id="kpiTotalProducts">0</strong> منتجات</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">تنبيهات نقص المخزون</div>
+          <div class="kpi-value" id="kpiStockAlerts">0</div>
+          <div class="kpi-meta" id="kpiStockAlertsDetail">منخفض أو منتهي</div>
+        </article>
+      </section>
+
+      <!-- Tabs Navigation -->
+      <nav class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="orders" role="tab" aria-selected="true">
+          الطلبيات <span class="tab-count" id="tabOrdersCount">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="products" role="tab" aria-selected="false">
+          المنتجات والصور والمخزون <span class="tab-count" id="tabProductsCount">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="settings" role="tab" aria-selected="false">
+          🔒 صور الموقع والإعدادات
+        </button>
+      </nav>
+
+      <!-- TAB 1: ORDERS -->
+      <section class="tab-panel" id="tab-orders">
+        <div class="toolbar">
+          <div class="filter-pills" id="orderStatusFilters">
+            <button type="button" class="pill active" data-status="all">الكل</button>
+            <button type="button" class="pill" data-status="new">جديد</button>
+            <button type="button" class="pill" data-status="confirmed">مؤكد</button>
+            <button type="button" class="pill" data-status="shipping">قيد التوصيل</button>
+            <button type="button" class="pill" data-status="delivered">تم التسليم</button>
+            <button type="button" class="pill" data-status="cancelled">ملغى</button>
+          </div>
+          <input type="search" id="orderSearch" class="search-input" placeholder="ابحث بالاسم، الهاتف، أو رقم الطلب..." />
+        </div>
+
+        <div class="orders-list" id="ordersList"></div>
+      </section>
+
+      <!-- TAB 2: PRODUCTS & STOCK -->
+      <section class="tab-panel" id="tab-products" hidden>
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-primary" id="addProductBtn">+ إضافة منتج جديد</button>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="lowStockOnlyCheck" />
+              <span>إظهار المخزون المنخفض / المنتهي فقط</span>
+            </label>
+          </div>
+          <input type="search" id="productSearch" class="search-input" placeholder="ابحث عن منتج..." />
+        </div>
+
+        <div class="products-admin-grid" id="productsAdminGrid"></div>
+      </section>
+
+      <!-- TAB 3: SITE IMAGES & SETTINGS (Password Protected) -->
+      <section class="tab-panel" id="tab-settings" hidden>
+        <!-- Password Lock Gate -->
+        <div class="settings-lock-wrap" id="settingsLockGate">
+          <div class="settings-lock-card">
+            <div class="lock-icon-circle" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h2 class="panel-title">قسم محمي بكلمة مرور</h2>
+            <p class="panel-desc">أدخل كلمة مرور الإدارة لفتح تعديل صور الموقع وإعدادات الأمان.</p>
+            <form id="settingsUnlockForm" class="stack-form">
+              <div class="field">
+                <label for="settingsUnlockPassword">كلمة المرور</label>
+                <input type="password" id="settingsUnlockPassword" required placeholder="••••••••" autocomplete="current-password" />
+              </div>
+              <div class="alert-error" id="settingsUnlockError" hidden></div>
+              <button type="submit" class="btn btn-primary full-width" id="settingsUnlockBtn">فتح صور الموقع والإعدادات</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Unlocked Settings Content -->
+        <div id="settingsUnlockedContent" hidden>
+          <div class="settings-unlocked-bar">
+            <span class="unlocked-status">✓ قسم صور الموقع والإعدادات مفتوح حالياً</span>
+            <button type="button" class="btn btn-outline btn-sm" id="lockSettingsBtn">قفل القسم 🔒</button>
+          </div>
+
+          <div class="settings-grid">
+            <!-- Site Images Card -->
+            <div class="panel-card">
+              <h2 class="panel-title">تعديل صور الواجهة والشعار</h2>
+              <p class="panel-desc">يمكنك رفع صور جديدة مباشرة من جهازك لتحديث شعار المتجر وصور الواجهة الرئيسية فوراً.</p>
+
+              <div class="site-image-list">
+                <div class="site-image-row">
+                  <img id="previewLogoImg" src="/assets/logo.jpg" alt="شعار المتجر" class="site-img-thumb round" />
+                  <div class="site-img-meta">
+                    <strong>شعار المتجر (Logo)</strong>
+                    <span>يظهر في الشريط العلوي والتذييل وبطاقة الواجهة</span>
+                  </div>
+                  <label class="btn btn-outline btn-sm upload-label">
+                    تغيير الشعار
+                    <input type="file" accept="image/*" data-setting-upload="logo_image" hidden />
+                  </label>
+                </div>
+
+                <div class="site-image-row">
+                  <img id="previewHeroImg" src="" alt="صورة الواجهة" class="site-img-thumb" />
+                  <div class="site-img-meta">
+                    <strong>صورة الواجهة الرئيسية (Hero)</strong>
+                    <span>الصورة الكبيرة في أعلى الصفحة الرئيسية للمتجر</span>
+                  </div>
+                  <label class="btn btn-outline btn-sm upload-label">
+                    رفع صورة جديدة
+                    <input type="file" accept="image/*" data-setting-upload="hero_image" hidden />
+                  </label>
+                </div>
+
+                <div class="site-image-row">
+                  <img id="previewBridalImg" src="" alt="صورة جهاز العروس" class="site-img-thumb" />
+                  <div class="site-img-meta">
+                    <strong>صورة قسم جهاز العروس</strong>
+                    <span>تظهر بجانب عرض باقات جهاز العروس</span>
+                  </div>
+                  <label class="btn btn-outline btn-sm upload-label">
+                    رفع صورة جديدة
+                    <input type="file" accept="image/*" data-setting-upload="bridal_image" hidden />
+                  </label>
+                </div>
+              </div>
+
+              <div class="threshold-box">
+                <label for="lowStockThresholdInput">حد تنبيه نقص المخزون (عدد القطع):</label>
+                <div class="threshold-row">
+                  <input type="number" id="lowStockThresholdInput" min="1" max="50" value="3" />
+                  <button type="button" class="btn btn-primary btn-sm" id="saveThresholdBtn">حفظ الحد</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Security / Password Card -->
+            <div class="panel-card">
+              <h2 class="panel-title">أمان الحساب وتغيير كلمة المرور</h2>
+              <p class="panel-desc">ننصح بتحديث رقم الهاتف المرتبط بالحساب وتغيير كلمة المرور الافتراضية لحماية لوحة التحكم.</p>
+
+              <div class="saved-phone-chip">
+                <span>رقم الهاتف المسجل حالياً:</span>
+                <strong id="savedAdminPhoneBadge" dir="ltr">0773649407</strong>
+              </div>
+
+              <form id="passwordForm" class="stack-form">
+                <div class="field">
+                  <label for="adminPhoneInput">رقم الهاتف *</label>
+                  <input type="tel" id="adminPhoneInput" dir="ltr" required placeholder="0773 64 94 07" />
+                </div>
+                <div class="field">
+                  <label for="currentPassword">كلمة المرور الحالية *</label>
+                  <input type="password" id="currentPassword" required placeholder="••••••••" />
+                </div>
+                <div class="field">
+                  <label for="newPassword">كلمة المرور الجديدة (6 أحرف على الأقل) *</label>
+                  <input type="password" id="newPassword" minlength="6" required placeholder="••••••••" />
+                </div>
+                <div class="field">
+                  <label for="confirmNewPassword">تأكيد كلمة المرور الجديدة *</label>
+                  <input type="password" id="confirmNewPassword" minlength="6" required placeholder="••••••••" />
+                </div>
+                <div class="alert-error" id="passwordError" hidden></div>
+                <button type="submit" class="btn btn-primary">حفظ رقم الهاتف وكلمة المرور</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Product Modal -->
+  <div class="modal-overlay" id="productEditorModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="editorModalTitle">إضافة منتج جديد</h3>
+        <button type="button" class="icon-close" id="closeEditorModal" aria-label="إغلاق">×</button>
+      </div>
+
+      <form id="productEditorForm" class="editor-form">
+        <input type="hidden" id="editProdId" />
+
+        <!-- Photo uploader -->
+        <div class="photo-editor-box">
+          <img id="editProdPreview" src="/assets/logo.jpg" alt="معاينة الصورة" class="editor-preview-img" />
+          <div class="photo-editor-controls">
+            <label class="btn btn-primary btn-sm upload-label">
+              رفع صورة من الجهاز
+              <input type="file" id="editProdFileInput" accept="image/*" hidden />
+            </label>
+            <span class="upload-status" id="editUploadStatus">صيغ مدعومة: JPG, PNG, WebP (حتى 8 ميغابايت)</span>
+            <input type="text" id="editProdImageUrl" placeholder="أو الصق رابط الصورة هنا" dir="ltr" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="editNameAr">اسم المنتج (بالعربية) *</label>
+            <input type="text" id="editNameAr" required placeholder="مثال: طقم ساتان 4 قطع" />
+          </div>
+          <div class="field">
+            <label for="editNameFr">اسم المنتج (بالفرنسية)</label>
+            <input type="text" id="editNameFr" dir="ltr" placeholder="Ex: Pack 4 Pièces Satin" />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="editPrice">السعر (دج) *</label>
+            <input type="number" id="editPrice" min="0" required placeholder="2200" />
+          </div>
+          <div class="field">
+            <label for="editOldPrice">السعر القديم (اختياري)</label>
+            <input type="number" id="editOldPrice" min="0" placeholder="2600" />
+          </div>
+          <div class="field">
+            <label for="editStock">الكمية في المخزون (Stock) *</label>
+            <input type="number" id="editStock" min="0" required value="10" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="editShortAr">وصف مختصر (عربي)</label>
+            <input type="text" id="editShortAr" placeholder="وصف سريع يظهر في البطاقة" />
+          </div>
+          <div class="field">
+            <label for="editShortFr">وصف مختصر (فرنسي)</label>
+            <input type="text" id="editShortFr" dir="ltr" placeholder="Courte description" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="editDescAr">الوصف الكامل (عربي)</label>
+            <textarea id="editDescAr" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label for="editDescFr">الوصف الكامل (فرنسي)</label>
+            <textarea id="editDescFr" rows="2" dir="ltr"></textarea>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="editBadgeAr">شارة مميزة (عربي)</label>
+            <input type="text" id="editBadgeAr" placeholder="مثال: جديد / الأكثر طلباً" />
+          </div>
+          <div class="field">
+            <label for="editBadgeFr">شارة مميزة (فرنسي)</label>
+            <input type="text" id="editBadgeFr" dir="ltr" placeholder="Ex: Nouveau / Best-seller" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>التصنيفات</label>
+          <div class="cat-checkboxes" id="editCategoriesGroup"></div>
+        </div>
+
+        <div class="field">
+          <label for="editSizes">المقاسات (افصل بينها بفاصلة)</label>
+          <input type="text" id="editSizes" dir="ltr" value="Standard (S–L), M, L" />
+        </div>
+
+        <div class="field">
+          <div class="field-row-head">
+            <label>الألوان المتوفرة</label>
+            <button type="button" class="btn btn-ghost btn-xs" id="addColorRowBtn">+ إضافة لون</button>
+          </div>
+          <div class="colors-editor-list" id="colorsEditorList"></div>
+        </div>
+
+        <div class="toggles-row">
+          <label class="checkbox-pill">
+            <input type="checkbox" id="editActive" checked />
+            <span>ظاهر في المتجر</span>
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="editFeatured" />
+            <span>منتج مميز</span>
+          </label>
+        </div>
+
+        <div class="alert-error" id="editorError" hidden></div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" id="cancelEditorBtn">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="saveProductBtn">حفظ المنتج</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden quick image input for product cards -->
+  <input type="file" id="quickCardFileInput" accept="image/*" hidden />
+
+  <!-- Toast -->
+  <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

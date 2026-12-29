@@ -1,0 +1,15 @@
+# SQLite database & session secret (never commit live customer data or secrets)
+db/*.db
+db/*.db-wal
+db/*.db-shm
+db/.session_secret
+
+# Uploaded runtime images
+uploads/*
+!uploads/.gitkeep
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+node_modules/
+.env

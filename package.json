@@ -1,0 +1,12 @@
+{
+  "name": "yiim-boutique",
+  "version": "1.0.0",
+  "description": "YIIM Boutique — Modern Bilingual Storefront & Admin Dashboard with SQLite Database",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

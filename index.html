@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YIIM Boutique — ملابس نسائية، لانجري وجهاز العروس | معسكر</title>
+  <meta name="description" content="YIIM Boutique في معسكر — تشكيلة عصرية وراقية من اللانجري، ملابس النوم، البيجامات وجهاز العروس بأسعار مناسبة في الجزائر." />
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+
+  <!-- Google Fonts: Cairo (Arabic) + Cormorant Garamond (Editorial Serif) + Plus Jakarta Sans (French UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Announcement Bar -->
+  <div class="announcement-bar">
+    <div class="container announcement-inner">
+      <span data-i18n="announcement">استلام مباشر من محلنا في معسكر وتوصيل إلى 58 ولاية · الدفع عند الاستلام</span>
+      <a href="tel:+213773649407" class="announcement-phone" dir="ltr">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        0773 64 94 07
+      </a>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="YIIM Boutique">
+        <img src="assets/logo.jpg" alt="YIIM Boutique Logo" class="brand-logo js-brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">YIIM</span>
+          <span class="brand-sub">BOUTIQUE</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary Navigation">
+        <a href="#catalog" class="nav-link" data-i18n="navCatalog">التشكيلة</a>
+        <a href="#bridal" class="nav-link" data-i18n="navBridal">جهاز العروس</a>
+        <a href="#about" class="nav-link" data-i18n="navAbout">عن المتجر</a>
+        <a href="#contact" class="nav-link" data-i18n="navContact">تواصل معنا</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="lang-toggle" id="langToggle" aria-label="تبديل اللغة / Changer de langue">
+          <span class="lang-label" id="langLabel">FR</span>
+        </button>
+
+        <button type="button" class="cart-btn" id="openCartBtn" aria-label="سلة المشتريات">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span class="cart-btn-text" data-i18n="cart">السلة</span>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="القائمة" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-bg-glow" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span data-i18n="heroEyebrow">معسكر · La Gard D · مفتوح يومياً</span>
+          </div>
+          <h1 class="hero-title" data-i18n="heroTitle">
+            أناقة ناعمة تليق بكِ، <em>بأسعار في المتناول</em>
+          </h1>
+          <p class="hero-desc" data-i18n="heroDesc">
+            تشكيلة منتقاة بعناية من اللانجري، ملابس النوم الساتان، الفساتين الناعمة، وباقات جهاز العروس الجزائرية — تصفحي الموديلات واطلبي في ثوانٍ عبر واتساب أو استلمي طلبكِ مباشرة من محلنا.
+          </p>
+          <div class="hero-ctas">
+            <a href="#catalog" class="btn btn-primary" data-i18n="heroCtaCatalog">تصفحي التشكيلة</a>
+            <a href="https://wa.me/213773649407" target="_blank" rel="noopener noreferrer" class="btn btn-outline" id="heroWhatsappBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span data-i18n="heroCtaWhatsapp">اطلبي عبر واتساب</span>
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <span class="stat-num" dir="ltr">30K+</span>
+              <span class="stat-label" data-i18n="statFollowers">متابعة على فيسبوك</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item">
+              <span class="stat-num" data-i18n="statPrice">1900 دج</span>
+              <span class="stat-label" data-i18n="statPriceLabel">أسعار تبدأ من</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item">
+              <span class="stat-num" dir="ltr">09:00–22:00</span>
+              <span class="stat-label" data-i18n="statHours">مفتوح كل أيام الأسبوع</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-frame">
+            <img id="heroMainImg" src="https://images.unsplash.com/photo-1769981281734-4d8cf9fe7b75?auto=format&fit=crop&w=1200&q=85" onerror="this.onerror=null;this.src='assets/logo.jpg'" alt="YIIM Boutique — ملابس نسائية وجهاز العروس" class="hero-image" />
+            <div class="hero-floating-card">
+              <img src="assets/logo.jpg" alt="YIIM Boutique" class="floating-logo js-brand-logo" />
+              <div>
+                <div class="floating-title">YIIM Boutique</div>
+                <div class="floating-sub" data-i18n="floatingTag">تشكيلة العروس والأناقة اليومية</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog Section -->
+    <section class="section catalog-section" id="catalog">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker" data-i18n="catalogKicker">التشكيلة المختارة</span>
+            <h2 class="section-title" data-i18n="catalogTitle">أحدث موديلات YIIM Boutique</h2>
+          </div>
+          <div class="catalog-controls">
+            <label class="sr-only" for="sortSelect" data-i18n="sortLabel">ترتيب حسب</label>
+            <select id="sortSelect" class="sort-select">
+              <option value="featured" data-i18n="sortFeatured">الأبرز</option>
+              <option value="price-asc" data-i18n="sortPriceAsc">السعر: من الأقل للأعلى</option>
+              <option value="price-desc" data-i18n="sortPriceDesc">السعر: من الأعلى للأقل</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="category-bar" id="categoryBar" role="tablist" aria-label="فئات المنتجات"></div>
+
+        <!-- Products Grid -->
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <!-- Bridal Trousseau Highlight Banner -->
+    <section class="section bridal-section" id="bridal">
+      <div class="container">
+        <div class="bridal-card">
+          <div class="bridal-content">
+            <span class="section-kicker" data-i18n="bridalKicker">جهاز العروس الجزائرية</span>
+            <h2 class="bridal-title" data-i18n="bridalTitle">جهّزي أناقتكِ بباقات متكاملة وأسعار مدروسة</h2>
+            <p class="bridal-desc" data-i18n="bridalDesc">
+              نختار لكِ أجمل أطقم الساتان، الدانتيل، وباقات الـ 4 قطع بتناسق راقٍ وتغليف خاص يحفظ خصوصيتكِ — سواء كنتِ عروساً جديدة أو تبحثين عن هدية أنيقة.
+            </p>
+            <ul class="bridal-perks">
+              <li data-i18n="bridalPerk1">باقات جاهزة (Pack 4 Pièces) ابتداءً من 1900 دج</li>
+              <li data-i18n="bridalPerk2">تغليف أنيق ومحتشم يليق بجهاز العروس</li>
+              <li data-i18n="bridalPerk3">استشارة سريعة لاختيار المقاسات والألوان عبر واتساب</li>
+            </ul>
+            <div class="bridal-actions">
+              <button type="button" class="btn btn-primary" id="filterBridalBtn" data-i18n="bridalBtn">شاهدي تشكيلة العروس</button>
+              <a href="https://wa.me/213773649407" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" data-i18n="bridalWhatsapp">استشيري فريقنا عبر واتساب</a>
+            </div>
+          </div>
+          <div class="bridal-media">
+            <img id="bridalBannerImg" src="https://images.unsplash.com/photo-1783031759708-a91a7e203b7d?auto=format&fit=crop&w=1000&q=85" onerror="this.onerror=null;this.src='assets/logo.jpg'" alt="باك جهاز العروس — YIIM Boutique" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why YIIM Section -->
+    <section class="section about-section" id="about">
+      <div class="container">
+        <div class="section-header centered">
+          <span class="section-kicker" data-i18n="aboutKicker">لماذا YIIM Boutique؟</span>
+          <h2 class="section-title" data-i18n="aboutTitle">تفاصيل تصنع الفرق في كل قطعة</h2>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <h3 data-i18n="feat1Title">جودة راقية بأسعار مناسبة</h3>
+            <p data-i18n="feat1Desc">نحرص منذ 2021 على توفير موديلات أنثوية بخامات ناعمة ومريحة وبأسعار معقولة تناسب الجميع.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <h3 data-i18n="feat2Title">استلام من المحل أو توصيل</h3>
+            <p data-i18n="feat2Desc">يمكنكِ استلام طلبكِ مباشرة من محلنا في معسكر (La Gard D) مجاناً أو طلب التوصيل لولايتكِ مع الدفع عند الاستلام.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <h3 data-i18n="feat3Title">معاملة راقية وثقة 30 ألف متابعة</h3>
+            <p data-i18n="feat3Desc">متابعة سريعة للطلبات والرد على استفسارات المقاسات والألوان بكل لطف واحترافية طيلة أيام الأسبوع.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact & Store Info Section -->
+    <section class="section contact-section" id="contact">
+      <div class="container contact-grid">
+        <div class="store-card">
+          <div class="store-card-head">
+            <img src="assets/logo.jpg" alt="YIIM Boutique" class="store-card-logo js-brand-logo" />
+            <div>
+              <span class="section-kicker" data-i18n="contactKicker">زورونا أو تواصلوا معنا</span>
+              <h2 class="store-card-title">YIIM Boutique — معسكر</h2>
+            </div>
+          </div>
+
+          <div class="store-info-list">
+            <div class="store-info-row">
+              <div class="info-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div>
+                <div class="info-label" data-i18n="infoAddressLabel">العنوان</div>
+                <div class="info-value" data-i18n="infoAddressVal">لا غار D، معسكر 29000، الجزائر</div>
+              </div>
+            </div>
+
+            <div class="store-info-row">
+              <div class="info-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div>
+                <div class="info-label" data-i18n="infoHoursLabel">أوقات العمل</div>
+                <div class="info-value" data-i18n="infoHoursVal">يومياً من الإثنين إلى الأحد · 09:00 – 22:00</div>
+              </div>
+            </div>
+
+            <div class="store-info-row">
+              <div class="info-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </div>
+              <div>
+                <div class="info-label" data-i18n="infoPhoneLabel">الهاتف والواتساب</div>
+                <a href="tel:+213773649407" class="info-value info-link" dir="ltr">0773 64 94 07</a>
+              </div>
+            </div>
+
+            <div class="store-info-row">
+              <div class="info-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <div>
+                <div class="info-label" data-i18n="infoEmailLabel">البريد الإلكتروني</div>
+                <a href="mailto:boukaaberi@gmail.com" class="info-value info-link" dir="ltr">boukaaberi@gmail.com</a>
+              </div>
+            </div>
+          </div>
+
+          <a href="https://www.google.com/maps/search/?api=1&query=La+Gard+D+Mascara+Algeria" target="_blank" rel="noopener noreferrer" class="btn btn-outline map-btn" data-i18n="openMap">
+            عرض الموقع على خرائط Google
+          </a>
+        </div>
+
+        <div class="social-panel">
+          <span class="section-kicker" data-i18n="socialKicker">مجتمع YIIM</span>
+          <h3 class="social-title" data-i18n="socialTitle">تابعي أحدث الريلز والوصول الجديد يومياً</h3>
+          <p class="social-desc" data-i18n="socialDesc">ننشر يومياً موديلات جديدة وعروضاً حصرية عبر صفحاتنا الرسمية على مواقع التواصل.</p>
+
+          <div class="social-cards">
+            <a href="https://www.facebook.com/profile.php?id=100071050211711" target="_blank" rel="noopener noreferrer" class="social-card">
+              <div class="social-icon fb">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              </div>
+              <div class="social-meta">
+                <strong>Facebook</strong>
+                <span dir="ltr">YIIM · 30K Followers</span>
+              </div>
+            </a>
+
+            <a href="https://www.instagram.com/yiim30" target="_blank" rel="noopener noreferrer" class="social-card">
+              <div class="social-icon ig">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+              </div>
+              <div class="social-meta">
+                <strong>Instagram</strong>
+                <span dir="ltr">@yiim30</span>
+              </div>
+            </a>
+
+            <a href="https://www.tiktok.com/@boutique.yiim" target="_blank" rel="noopener noreferrer" class="social-card">
+              <div class="social-icon tt">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+              </div>
+              <div class="social-meta">
+                <strong>TikTok</strong>
+                <span dir="ltr">@boutique.yiim</span>
+              </div>
+            </a>
+
+            <a href="https://wa.me/213773649407" target="_blank" rel="noopener noreferrer" class="social-card">
+              <div class="social-icon wa">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </div>
+              <div class="social-meta">
+                <strong>WhatsApp</strong>
+                <span dir="ltr">+213 773 64 94 07</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.jpg" alt="YIIM Boutique" class="footer-logo js-brand-logo" />
+        <div>
+          <div class="footer-title">YIIM Boutique</div>
+          <p class="footer-tagline" data-i18n="footerTagline">ملابس نسائية، لانجري وجهاز العروس بأسعار مناسبة · معسكر، الجزائر</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span data-i18n="footerCopy">© 2026 YIIM Boutique. جميع الحقوق محفوظة.</span>
+        <div class="footer-links">
+          <a href="#catalog" data-i18n="navCatalog">التشكيلة</a>
+          <a href="#bridal" data-i18n="navBridal">جهاز العروس</a>
+          <a href="#contact" data-i18n="navContact">تواصل معنا</a>
+          <a href="/admin" data-i18n="navAdmin">لوحة الإدارة</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Product Quick View Modal -->
+  <div class="modal-overlay" id="productModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalProductTitle">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="closeProductModal" aria-label="إغلاق">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-grid">
+        <div class="modal-media">
+          <img id="modalProductImg" src="" alt="" />
+          <span class="product-badge modal-badge" id="modalProductBadge"></span>
+        </div>
+        <div class="modal-body">
+          <h3 class="modal-title" id="modalProductTitle"></h3>
+          <div class="modal-price-row">
+            <span class="modal-price" id="modalProductPrice"></span>
+            <span class="modal-old-price" id="modalProductOldPrice"></span>
+          </div>
+          <div class="modal-stock-notice" id="modalStockNotice"></div>
+          <p class="modal-desc" id="modalProductDesc"></p>
+
+          <div class="option-group">
+            <div class="option-label">
+              <span data-i18n="colorLabel">اللون:</span>
+              <strong id="modalSelectedColorName"></strong>
+            </div>
+            <div class="color-options" id="modalColorOptions"></div>
+          </div>
+
+          <div class="option-group">
+            <div class="option-label">
+              <span data-i18n="sizeLabel">المقاس:</span>
+            </div>
+            <div class="size-options" id="modalSizeOptions"></div>
+          </div>
+
+          <div class="modal-actions">
+            <div class="qty-control">
+              <button type="button" id="modalQtyMinus" aria-label="تقليل الكمية">−</button>
+              <span id="modalQtyValue">1</span>
+              <button type="button" id="modalQtyPlus" aria-label="زيادة الكمية">+</button>
+            </div>
+            <button type="button" class="btn btn-primary modal-add-btn" id="modalAddToCartBtn" data-i18n="addToCart">
+              أضيفي إلى السلة
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-whatsapp modal-wa-btn" id="modalQuickWhatsappBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span data-i18n="quickOrderWhatsapp">طلب سريع عبر واتساب</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Cart & Checkout Drawer -->
+  <div class="drawer-overlay" id="cartDrawer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h3 id="drawerTitle" data-i18n="cartTitle">سلة المشتريات</h3>
+        <button type="button" class="drawer-close" id="closeCartBtn" aria-label="إغلاق السلة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="drawer-body" id="drawerBody">
+        <!-- Empty state -->
+        <div class="cart-empty" id="cartEmptyState">
+          <div class="cart-empty-icon" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <p data-i18n="cartEmpty">سلتكِ فارغة حالياً — اكتشفي تشكيلتنا الناعمة!</p>
+          <button type="button" class="btn btn-primary" id="browseFromCartBtn" data-i18n="heroCtaCatalog">تصفحي التشكيلة</button>
+        </div>
+
+        <!-- Cart items list -->
+        <div class="cart-items" id="cartItemsList"></div>
+
+        <!-- Checkout Form -->
+        <form class="checkout-form" id="checkoutForm" novalidate hidden>
+          <div class="checkout-divider">
+            <span data-i18n="checkoutHeading">معلومات الطلب والاستلام</span>
+          </div>
+
+          <div class="delivery-mode-tabs" role="radiogroup" aria-label="طريقة الاستلام">
+            <label class="delivery-tab active" id="tabDelivery">
+              <input type="radio" name="deliveryMode" value="delivery" checked />
+              <span data-i18n="modeDelivery">توصيل للولاية</span>
+            </label>
+            <label class="delivery-tab" id="tabPickup">
+              <input type="radio" name="deliveryMode" value="pickup" />
+              <span data-i18n="modePickup">استلام من المحل (مجاني)</span>
+            </label>
+          </div>
+
+          <div class="form-field">
+            <label for="customerName" data-i18n="fieldName">الاسم الكامل *</label>
+            <input type="text" id="customerName" required placeholder="مثال: سارة بن علي" />
+          </div>
+
+          <div class="form-field">
+            <label for="customerPhone" data-i18n="fieldPhone">رقم الهاتف *</label>
+            <input type="tel" id="customerPhone" dir="ltr" required placeholder="05 / 06 / 07 XX XX XX XX" />
+          </div>
+
+          <div class="form-field" id="wilayaFieldWrap">
+            <label for="customerWilaya" data-i18n="fieldWilaya">الولاية *</label>
+            <select id="customerWilaya"></select>
+          </div>
+
+          <div class="form-field" id="communeFieldWrap">
+            <label for="customerAddress" data-i18n="fieldAddress">البلدية أو العنوان (اختياري)</label>
+            <input type="text" id="customerAddress" placeholder="البلدية / الحي" />
+          </div>
+
+          <div class="form-error" id="formError" role="alert" hidden></div>
+        </form>
+
+        <!-- Order Confirmation State -->
+        <div class="order-success" id="orderSuccessState" hidden>
+          <div class="success-icon" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h4 data-i18n="orderSuccessTitle">تم تجهيز طلبكِ بنجاح!</h4>
+          <p class="order-ref" id="orderRefCode"></p>
+          <p class="order-success-desc" data-i18n="orderSuccessDesc">
+            اضغطي على الزر أدناه لإرسال تفاصيل الطلب مباشرة إلى واتساب المتجر لتأكيده فوراً.
+          </p>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp full-width" id="sendWhatsappOrderLink" data-i18n="openWhatsappBtn">
+            إرسال الطلب عبر واتساب الآن
+          </a>
+          <button type="button" class="btn btn-ghost full-width" id="newOrderBtn" data-i18n="continueShopping">متابعة التسوق</button>
+        </div>
+      </div>
+
+      <div class="drawer-footer" id="drawerFooter" hidden>
+        <div class="summary-row">
+          <span data-i18n="subtotal">المجموع الفرعي</span>
+          <strong id="cartSubtotal">0 دج</strong>
+        </div>
+        <div class="summary-row">
+          <span data-i18n="shippingFee">التوصيل</span>
+          <strong id="cartShipping">0 دج</strong>
+        </div>
+        <div class="summary-row total-row">
+          <span data-i18n="total">الإجمالي</span>
+          <strong id="cartTotal">0 دج</strong>
+        </div>
+        <button type="button" class="btn btn-primary full-width" id="submitOrderBtn" data-i18n="confirmOrderBtn">
+          تأكيد الطلب عبر واتساب
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/213773649407" target="_blank" rel="noopener noreferrer" class="floating-wa" aria-label="تواصلي معنا عبر واتساب">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+  </a>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/products.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
