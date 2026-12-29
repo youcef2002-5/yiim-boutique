@@ -230,6 +230,7 @@
   const filterBridalBtn = $("filterBridalBtn");
   const heroMainImg = $("heroMainImg");
   const bridalBannerImg = $("bridalBannerImg");
+  const footerAdminLink = $("footerAdminLink");
 
   // Modal DOM
   const productModal = $("productModal");
@@ -320,13 +321,19 @@
      Live Database Sync (/api/storefront)
      ======================================================================== */
   async function syncFromApi() {
-    if (window.location.protocol === "file:") return;
+    if (
+      window.location.protocol === "file:" ||
+      window.location.hostname.endsWith("github.io")
+    ) {
+      return;
+    }
     try {
       const res = await fetch("/api/storefront", { cache: "no-store" });
       if (!res.ok) return;
       const json = await res.json();
       if (json && Array.isArray(json.products)) {
         isApiConnected = true;
+        if (footerAdminLink) footerAdminLink.hidden = false;
         DATA = {
           store: json.store || DATA.store,
           settings: json.settings || DATA.settings,
