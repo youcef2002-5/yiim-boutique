@@ -250,6 +250,7 @@
   const langToggle = $("langToggle");
   const langLabel = $("langLabel");
   const promotionsSection = $("promotions");
+  const navPromoLink = $("navPromoLink");
   const promoGrid = $("promoGrid");
   const viewAllPromosBtn = $("viewAllPromosBtn");
   const categoryBar = $("categoryBar");
@@ -360,16 +361,20 @@
   /* ========================================================================
      Live Database Sync (/api/storefront)
      ======================================================================== */
-  async function syncFromApi() {
-    if (
+  function isStaticOnlyHost() {
+    return (
       window.location.protocol === "file:" ||
       window.location.hostname.endsWith("github.io")
-    ) {
-      return;
+    );
+  }
+
+  async function syncFromApi() {
+    if (isStaticOnlyHost()) {
+      return false;
     }
     try {
       const res = await fetch("/api/storefront", { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) return false;
       const json = await res.json();
       if (json && Array.isArray(json.products)) {
         isApiConnected = true;
@@ -383,6 +388,7 @@
         };
         applyDynamicSiteImages();
         renderWilayas();
+        renderCategories();
         renderPromotions();
         renderProducts();
         renderCart();
@@ -393,10 +399,12 @@
             renderProductModalContent();
           }
         }
+        return true;
       }
     } catch {
       // Static fallback
     }
+    return false;
   }
 
   function applyDynamicSiteImages() {
@@ -472,8 +480,13 @@
   function renderPromotions() {
     if (!promotionsSection || !promoGrid) return;
     const promoItems = DATA.products.filter(isProductOnPromo);
-    promotionsSection.hidden = promoItems.length === 0;
-    if (promoItems.length === 0) return;
+    const hasPromos = promoItems.length > 0;
+    promotionsSection.hidden = !hasPromos;
+    if (navPromoLink) navPromoLink.hidden = !hasPromos;
+    if (!hasPromos) {
+      promoGrid.innerHTML = "";
+      return;
+    }
 
     promoGrid.innerHTML = promoItems
       .map((p) => {
@@ -522,7 +535,14 @@
      Categories & Product Grid
      ======================================================================== */
   function renderCategories() {
-    categoryBar.innerHTML = DATA.categories
+    const hasPromos = DATA.products.some(isProductOnPromo);
+    if (!hasPromos && activeCategory === "promo") {
+      activeCategory = "all";
+    }
+    const visibleCategories = DATA.categories.filter(
+      (cat) => cat.id !== "promo" || hasPromos
+    );
+    categoryBar.innerHTML = visibleCategories
       .map(
         (cat) => `
       <button
@@ -1204,7 +1224,11 @@
     }
   });
 
-  // Boot
-  applyLanguage();
-  syncFromApi();
+  // Boot: hydrate from SQLite API first on live server so deleted/non-promo static fallback never flashes
+  (async function boot() {
+    if (!isStaticOnlyHost()) {
+      await syncFromApi();
+    }
+    applyLanguage();
+  })();
 })();
