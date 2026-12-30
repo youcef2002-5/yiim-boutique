@@ -23,7 +23,9 @@
     orderStatusFilter: "all",
     orderQuery: "",
     productQuery: "",
+    shippingQuery: "",
     lowStockOnly: false,
+    promoOnly: false,
     quickPhotoProductId: null
   };
 
@@ -52,7 +54,16 @@
   const productsAdminGrid = $("productsAdminGrid");
   const productSearch = $("productSearch");
   const lowStockOnlyCheck = $("lowStockOnlyCheck");
+  const promoOnlyCheck = $("promoOnlyCheck");
   const addProductBtn = $("addProductBtn");
+
+  const shippingSearch = $("shippingSearch");
+  const shippingTableBody = $("shippingTableBody");
+  const saveAllShippingBtn = $("saveAllShippingBtn");
+  const bulkHomeFee = $("bulkHomeFee");
+  const bulkDeskFee = $("bulkDeskFee");
+  const applyBulkShippingBtn = $("applyBulkShippingBtn");
+  const editPromoPreview = $("editPromoPreview");
 
   const settingsLockGate = $("settingsLockGate");
   const settingsUnlockForm = $("settingsUnlockForm");
@@ -192,6 +203,7 @@
     renderKPIs();
     renderOrders();
     renderProducts();
+    renderShippingTable();
     renderSettings();
   }
 
@@ -341,6 +353,10 @@
 
     const list = (state.dashboard.products || []).filter((p) => {
       if (state.lowStockOnly && p.stock > threshold) return false;
+      const isPromo =
+        (p.oldPrice && Number(p.oldPrice) > Number(p.price)) ||
+        (p.categories || []).includes("promo");
+      if (state.promoOnly && !isPromo) return false;
       if (!q) return true;
       return (
         p.name.ar.toLowerCase().includes(q) ||
@@ -382,6 +398,13 @@
             <div class="prod-admin-price">
               ${formatDA(p.price)}
               ${p.oldPrice ? `<del>${formatDA(p.oldPrice)}</del>` : ""}
+              ${
+                p.oldPrice && p.oldPrice > p.price
+                  ? `<span class="promo-tag-admin" dir="ltr">-${Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100)}% PROMO</span>`
+                  : (p.categories || []).includes("promo")
+                  ? `<span class="promo-tag-admin">PROMO</span>`
+                  : ""
+              }
             </div>
 
             <div class="stock-control-bar">
@@ -400,6 +423,69 @@
       `;
       })
       .join("");
+  }
+
+  /* ========================================================================
+     Shipping Prices Table (58 Wilayas — Home & Stop Desk)
+     ======================================================================== */
+  function renderShippingTable() {
+    if (!shippingTableBody) return;
+    const q = state.shippingQuery.trim().toLowerCase();
+    const list = (state.dashboard.wilayas || []).filter((w) => {
+      if (!q) return true;
+      return (
+        w.ar.toLowerCase().includes(q) ||
+        w.fr.toLowerCase().includes(q) ||
+        w.code.includes(q)
+      );
+    });
+
+    if (list.length === 0) {
+      shippingTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:1.5rem;color:var(--ink-muted)">لا توجد ولاية مطابقة.</td></tr>`;
+      return;
+    }
+
+    shippingTableBody.innerHTML = list
+      .map(
+        (w) => `
+      <tr data-wilaya-code="${escapeHtml(w.code)}">
+        <td>
+          <strong>${escapeHtml(w.ar)}</strong>
+          <div style="font-size:0.76rem;color:var(--ink-subtle)" dir="ltr">${escapeHtml(w.fr)}</div>
+        </td>
+        <td>
+          <input type="number" class="shipping-fee-input js-home-fee" min="0" step="50" value="${Number(w.homeFee)}" aria-label="سعر التوصيل للمنزل ${escapeHtml(w.ar)}" />
+        </td>
+        <td>
+          <input type="number" class="shipping-fee-input js-desk-fee" min="0" step="50" value="${Number(w.deskFee)}" aria-label="سعر التوصيل للمكتب ${escapeHtml(w.ar)}" />
+        </td>
+        <td>
+          <label class="checkbox-pill">
+            <input type="checkbox" class="js-wilaya-enabled" ${w.enabled ? "checked" : ""} />
+            <span>${w.enabled ? "مفعّل" : "معطّل"}</span>
+          </label>
+        </td>
+        <td>
+          <button type="button" class="btn btn-outline btn-xs" data-save-wilaya="${escapeHtml(w.code)}">حفظ</button>
+        </td>
+      </tr>
+    `
+      )
+      .join("");
+  }
+
+  function updatePromoPreview() {
+    if (!editPromoPreview) return;
+    const price = Number(editPrice.value) || 0;
+    const oldPrice = Number(editOldPrice.value) || 0;
+    if (oldPrice > price && price > 0) {
+      const pct = Math.round(((oldPrice - price) / oldPrice) * 100);
+      const saved = oldPrice - price;
+      editPromoPreview.textContent = `✓ تخفيض نشط (Promotion): خصم ${pct}% — توفر الزبونة ${formatDA(saved)} وسيظهر المنتج تلقائياً في خانة التخفيضات.`;
+      editPromoPreview.hidden = false;
+    } else {
+      editPromoPreview.hidden = true;
+    }
   }
 
   /* ========================================================================
@@ -481,6 +567,7 @@
       addColorRow({ ar: "وردي ناعم", fr: "Rose Poudré", hex: "#E6B2BC" });
     }
 
+    updatePromoPreview();
     productEditorModal.classList.add("open");
     productEditorModal.setAttribute("aria-hidden", "false");
   }
@@ -598,6 +685,105 @@
     state.lowStockOnly = e.target.checked;
     renderProducts();
   });
+
+  if (promoOnlyCheck) {
+    promoOnlyCheck.addEventListener("change", (e) => {
+      state.promoOnly = e.target.checked;
+      renderProducts();
+    });
+  }
+
+  editPrice.addEventListener("input", updatePromoPreview);
+  editOldPrice.addEventListener("input", updatePromoPreview);
+
+  // Shipping Prices Tab Events
+  if (shippingSearch) {
+    shippingSearch.addEventListener("input", (e) => {
+      state.shippingQuery = e.target.value;
+      renderShippingTable();
+    });
+  }
+
+  if (shippingTableBody) {
+    shippingTableBody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-save-wilaya]");
+      if (!btn) return;
+      const row = btn.closest("tr[data-wilaya-code]");
+      if (!row) return;
+      const code = row.getAttribute("data-wilaya-code");
+      const homeFee = Number(row.querySelector(".js-home-fee").value) || 0;
+      const deskFee = Number(row.querySelector(".js-desk-fee").value) || 0;
+      const enabled = row.querySelector(".js-wilaya-enabled").checked;
+      try {
+        const res = await api("/api/admin/shipping", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wilayas: [{ code, homeFee, deskFee, enabled }] })
+        });
+        state.dashboard.wilayas = res.wilayas;
+        renderShippingTable();
+        showToast("تم حفظ سعر التوصيل للولاية ✓");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+
+  if (saveAllShippingBtn) {
+    saveAllShippingBtn.addEventListener("click", async () => {
+      const rows = Array.from(shippingTableBody.querySelectorAll("tr[data-wilaya-code]"));
+      const updates = rows.map((row) => ({
+        code: row.getAttribute("data-wilaya-code"),
+        homeFee: Number(row.querySelector(".js-home-fee").value) || 0,
+        deskFee: Number(row.querySelector(".js-desk-fee").value) || 0,
+        enabled: row.querySelector(".js-wilaya-enabled").checked
+      }));
+      if (!updates.length) return;
+      try {
+        const res = await api("/api/admin/shipping", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wilayas: updates })
+        });
+        state.dashboard.wilayas = res.wilayas;
+        renderShippingTable();
+        showToast("تم حفظ جميع أسعار التوصيل بنجاح ✓");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+
+  if (applyBulkShippingBtn) {
+    applyBulkShippingBtn.addEventListener("click", async () => {
+      const hVal = bulkHomeFee.value.trim();
+      const dVal = bulkDeskFee.value.trim();
+      if (!hVal && !dVal) {
+        showToast("أدخل سعر التوصيل للمنزل أو للمكتب أولاً");
+        return;
+      }
+      const updates = (state.dashboard.wilayas || []).map((w) => ({
+        code: w.code,
+        homeFee: hVal !== "" ? Math.max(0, Number(hVal)) : w.homeFee,
+        deskFee: dVal !== "" ? Math.max(0, Number(dVal)) : w.deskFee,
+        enabled: w.enabled
+      }));
+      try {
+        const res = await api("/api/admin/shipping", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ wilayas: updates })
+        });
+        state.dashboard.wilayas = res.wilayas;
+        bulkHomeFee.value = "";
+        bulkDeskFee.value = "";
+        renderShippingTable();
+        showToast("تم تطبيق الأسعار الجديدة على جميع الولايات ✓");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
 
   addProductBtn.addEventListener("click", () => openProductEditor(null));
 
