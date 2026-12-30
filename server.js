@@ -184,7 +184,7 @@ function serveStaticFile(res, absPath) {
     const ext = path.extname(resolved).toLowerCase();
     res.writeHead(200, {
       "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
-      "Cache-Control": ext === ".html" ? "no-cache" : "public, max-age=300"
+      "Cache-Control": [".html", ".css", ".js"].includes(ext) ? "no-cache" : "public, max-age=300"
     });
     res.end(data);
   });
