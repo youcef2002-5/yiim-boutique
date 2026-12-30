@@ -205,7 +205,7 @@ async function handleRequest(req, res) {
         store: DB.SEED.store,
         settings: DB.getSettingsMap(),
         categories: DB.SEED.categories,
-        wilayas: DB.SEED.wilayas,
+        wilayas: DB.listWilayas({ includeDisabled: false }),
         products: DB.listProducts({ includeInactive: false })
       });
     }
@@ -352,6 +352,13 @@ async function handleRequest(req, res) {
           if (!ok) return sendJson(res, 404, { error: "الطلب غير موجود." });
           return sendJson(res, 200, { ok: true });
         }
+      }
+
+      // Editable 58-Wilaya Shipping Rates (Home Delivery & Stop Desk)
+      if (method === "PUT" && pathname === "/api/admin/shipping") {
+        const body = await readJsonBody(req);
+        const wilayas = DB.updateWilayaShipping(body.wilayas || body);
+        return sendJson(res, 200, { wilayas });
       }
 
       // Site Settings (Hero, Bridal Banner, Logo, Low Stock Threshold) — Requires Settings Unlock
