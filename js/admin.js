@@ -46,6 +46,12 @@
   const kpiStockAlertsDetail = $("kpiStockAlertsDetail");
   const tabOrdersCount = $("tabOrdersCount");
   const tabProductsCount = $("tabProductsCount");
+  const tabCategoriesCount = $("tabCategoriesCount");
+
+  const addMainCategoryForm = $("addMainCategoryForm");
+  const newCatNameAr = $("newCatNameAr");
+  const newCatNameFr = $("newCatNameFr");
+  const categoriesManagerGrid = $("categoriesManagerGrid");
 
   const ordersList = $("ordersList");
   const orderStatusFilters = $("orderStatusFilters");
@@ -203,6 +209,7 @@
     renderKPIs();
     renderOrders();
     renderProducts();
+    renderCategoriesManager();
     renderShippingTable();
     renderSettings();
   }
@@ -222,6 +229,9 @@
     kpiStockAlertsDetail.textContent = `${stats.outOfStockCount} منتهي · ${stats.lowStockCount} منخفض`;
     tabOrdersCount.textContent = String(stats.totalOrders);
     tabProductsCount.textContent = String(stats.totalProducts);
+    if (tabCategoriesCount) {
+      tabCategoriesCount.textContent = String((state.dashboard.categoriesTree || []).length);
+    }
   }
 
   function renderSettings() {
@@ -492,20 +502,86 @@
   }
 
   /* ========================================================================
+     Categories & Sub-Categories Manager
+     ======================================================================== */
+  function renderCategoriesManager() {
+    if (!categoriesManagerGrid) return;
+    const tree = state.dashboard.categoriesTree || [];
+    if (tabCategoriesCount) tabCategoriesCount.textContent = String(tree.length);
+
+    if (tree.length === 0) {
+      categoriesManagerGrid.innerHTML = `<div class="empty-box">لا توجد خانات مضافة بعد.</div>`;
+      return;
+    }
+
+    categoriesManagerGrid.innerHTML = tree
+      .map((cat) => {
+        const subs = cat.children || [];
+        const subsHtml = subs.length
+          ? subs
+              .map(
+                (ch) => `
+              <span class="subcat-chip">
+                <span>${escapeHtml(ch.ar)}</span>
+                <button type="button" data-delete-cat="${escapeHtml(ch.id)}" title="حذف الاختيار">×</button>
+              </span>
+            `
+              )
+              .join("")
+          : `<span class="subcat-empty-hint">لا توجد اختيارات فرعية داخل هذه الخانة حالياً</span>`;
+
+        return `
+        <article class="cat-manager-card" data-parent-cat="${escapeHtml(cat.id)}">
+          <div class="cat-manager-head">
+            <div>
+              <h3 class="cat-manager-title">${escapeHtml(cat.ar)}</h3>
+              <div class="cat-manager-fr" dir="ltr">${escapeHtml(cat.fr)}</div>
+            </div>
+            <button type="button" class="btn btn-danger-soft btn-xs" data-delete-cat="${escapeHtml(cat.id)}">حذف الخانة</button>
+          </div>
+
+          <div class="subcat-chips-wrap">${subsHtml}</div>
+
+          <form class="subcat-inline-form" data-add-sub-form="${escapeHtml(cat.id)}">
+            <input type="text" required placeholder="أضف اختياراً فرعياً داخل ${escapeHtml(cat.ar)}..." />
+            <button type="submit" class="btn btn-outline btn-xs">+ إضافة</button>
+          </form>
+        </article>
+      `;
+      })
+      .join("");
+  }
+
+  /* ========================================================================
      Product Add/Edit Modal
      ======================================================================== */
   function renderCategoryCheckboxes(selectedIds) {
-    const cats = (state.dashboard.categories || []).filter((c) => c.id !== "all");
-    editCategoriesGroup.innerHTML = cats
-      .map(
-        (c) => `
-      <label class="checkbox-pill">
-        <input type="checkbox" value="${escapeHtml(c.id)}" ${selectedIds.includes(c.id) ? "checked" : ""} />
-        <span>${escapeHtml(c.ar)}</span>
-      </label>
-    `
-      )
-      .join("");
+    const tree = state.dashboard.categoriesTree || [];
+    const htmlParts = [
+      `<label class="checkbox-pill">
+        <input type="checkbox" value="promo" ${selectedIds.includes("promo") ? "checked" : ""} />
+        <span>تخفيضات (Promotion)</span>
+      </label>`
+    ];
+
+    tree.forEach((cat) => {
+      htmlParts.push(`
+        <label class="checkbox-pill">
+          <input type="checkbox" value="${escapeHtml(cat.id)}" ${selectedIds.includes(cat.id) ? "checked" : ""} />
+          <span>${escapeHtml(cat.ar)}</span>
+        </label>
+      `);
+      (cat.children || []).forEach((ch) => {
+        htmlParts.push(`
+          <label class="checkbox-pill cat-checkbox-sub">
+            <input type="checkbox" value="${escapeHtml(ch.id)}" data-parent-id="${escapeHtml(cat.id)}" ${selectedIds.includes(ch.id) ? "checked" : ""} />
+            <span>↳ ${escapeHtml(cat.ar)}: ${escapeHtml(ch.ar)}</span>
+          </label>
+        `);
+      });
+    });
+
+    editCategoriesGroup.innerHTML = htmlParts.join("");
   }
 
   function addColorRow(color = { ar: "", fr: "", hex: "#E6B2BC" }) {
@@ -698,6 +774,86 @@
 
   editPrice.addEventListener("input", updatePromoPreview);
   editOldPrice.addEventListener("input", updatePromoPreview);
+
+  // Auto-check parent category when selecting a sub-category in Product Editor
+  editCategoriesGroup.addEventListener("change", (e) => {
+    const cb = e.target;
+    if (!cb || !cb.matches('input[type="checkbox"][data-parent-id]')) return;
+    if (cb.checked) {
+      const parentId = cb.getAttribute("data-parent-id");
+      const parentCb = editCategoriesGroup.querySelector(`input[value="${parentId}"]`);
+      if (parentCb) parentCb.checked = true;
+    }
+  });
+
+  // Categories & Sub-Categories Manager Events
+  if (addMainCategoryForm) {
+    addMainCategoryForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nameAr = newCatNameAr.value.trim();
+      const nameFr = newCatNameFr.value.trim() || nameAr;
+      if (!nameAr) return;
+      try {
+        const res = await api("/api/admin/categories", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nameAr, nameFr, parentId: null })
+        });
+        state.dashboard.categoriesTree = res.categoriesTree;
+        state.dashboard.categories = res.categories;
+        newCatNameAr.value = "";
+        newCatNameFr.value = "";
+        renderCategoriesManager();
+        showToast("تمت إضافة الخانة الجديدة بنجاح ✓");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
+
+  if (categoriesManagerGrid) {
+    categoriesManagerGrid.addEventListener("submit", async (e) => {
+      const form = e.target.closest("[data-add-sub-form]");
+      if (!form) return;
+      e.preventDefault();
+      const parentId = form.getAttribute("data-add-sub-form");
+      const input = form.querySelector("input");
+      const label = input.value.trim();
+      if (!label) return;
+      try {
+        const res = await api("/api/admin/categories", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nameAr: label, nameFr: label, parentId })
+        });
+        state.dashboard.categoriesTree = res.categoriesTree;
+        state.dashboard.categories = res.categories;
+        input.value = "";
+        renderCategoriesManager();
+        showToast("تمت إضافة الاختيار الفرعي بنجاح ✓");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    categoriesManagerGrid.addEventListener("click", async (e) => {
+      const delBtn = e.target.closest("[data-delete-cat]");
+      if (!delBtn) return;
+      const catId = delBtn.getAttribute("data-delete-cat");
+      if (!confirm("هل تريد حذف هذه الخانة؟")) return;
+      try {
+        const res = await api(`/api/admin/categories/${encodeURIComponent(catId)}`, {
+          method: "DELETE"
+        });
+        state.dashboard.categoriesTree = res.categoriesTree;
+        state.dashboard.categories = res.categories;
+        renderCategoriesManager();
+        showToast("تم حذف الخانة ✓");
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+  }
 
   // Shipping Prices Tab Events
   if (shippingSearch) {
