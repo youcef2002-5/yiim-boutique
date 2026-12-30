@@ -44,14 +44,6 @@ window.YIIM_DATA = {
       "children": []
     },
     {
-      "id": "bridal",
-      "ar": "جهاز العروس",
-      "fr": "Trousseau Mariée",
-      "parentId": null,
-      "sortOrder": 1,
-      "children": []
-    },
-    {
       "id": "packs",
       "ar": "باك التوفير",
       "fr": "Packs",
@@ -89,9 +81,9 @@ window.YIIM_DATA = {
           "sortOrder": 2
         },
         {
-          "id": "lingerie-nuiset",
-          "ar": "Nuiset",
-          "fr": "Nuiset",
+          "id": "lingerie-nuisette-2875",
+          "ar": "Nuisette",
+          "fr": "Nuisette",
           "parentId": "lingerie",
           "sortOrder": 3
         }
@@ -103,6 +95,14 @@ window.YIIM_DATA = {
       "fr": "Robes",
       "parentId": null,
       "sortOrder": 5,
+      "children": []
+    },
+    {
+      "id": "ensemble-82ef",
+      "ar": "انسومبل",
+      "fr": "Ensemble",
+      "parentId": null,
+      "sortOrder": 6,
       "children": []
     }
   ],
@@ -154,7 +154,7 @@ window.YIIM_DATA = {
       ],
       "sortOrder": 2,
       "createdAt": "2026-12-29 20:24:54",
-      "updatedAt": "2026-12-29 21:23:35"
+      "updatedAt": "2026-12-31 02:39:07"
     },
     {
       "id": "ensemble-noir-rose",
@@ -931,5 +931,6 @@ window.YIIM_DATA = {
       "fee": 850,
       "enabled": true
     }
-  ]
+  ],
+  "exportedAt": "2026-12-31T03:23:41.777Z"
 };
