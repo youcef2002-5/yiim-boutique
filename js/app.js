@@ -255,6 +255,9 @@
   const $ = (id) => document.getElementById(id);
   const siteHeader = $("siteHeader");
   const mainNav = $("mainNav");
+  const navCatalogDropdown = $("navCatalogDropdown");
+  const navCatalogTrigger = $("navCatalogTrigger");
+  const navCatalogMenu = $("navCatalogMenu");
   const menuToggle = $("menuToggle");
   const langToggle = $("langToggle");
   const langLabel = $("langLabel");
@@ -570,6 +573,38 @@
       .join("");
 
     renderSubcategories();
+    renderNavCatalogMenu();
+  }
+
+  function renderNavCatalogMenu() {
+    if (!navCatalogMenu) return;
+    navCatalogMenu.innerHTML = DATA.categories
+      .map((cat) => {
+        const subs = Array.isArray(cat.children) ? cat.children : [];
+        const subsHtml = subs.length
+          ? `<div class="nav-dd-subwrap">
+              ${subs
+                .map(
+                  (ch) => `
+                <button type="button" class="nav-dd-sub" data-nav-cat="${cat.id}" data-nav-sub="${ch.id}">
+                  ${ch[lang]}
+                </button>
+              `
+                )
+                .join("")}
+            </div>`
+          : "";
+
+        return `
+        <div>
+          <button type="button" class="nav-dd-item ${cat.id === "promo" ? "is-promo" : ""}" data-nav-cat="${cat.id}" role="menuitem">
+            <span>${cat[lang]}</span>
+          </button>
+          ${subsHtml}
+        </div>
+      `;
+      })
+      .join("");
   }
 
   function renderSubcategories() {
@@ -1136,8 +1171,41 @@
     if (e.target.matches("a")) {
       mainNav.classList.remove("open");
       menuToggle.setAttribute("aria-expanded", "false");
+      if (navCatalogDropdown) {
+        navCatalogDropdown.classList.remove("open");
+        navCatalogTrigger.setAttribute("aria-expanded", "false");
+      }
     }
   });
+
+  if (navCatalogTrigger && navCatalogDropdown && navCatalogMenu) {
+    navCatalogTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = navCatalogDropdown.classList.toggle("open");
+      navCatalogTrigger.setAttribute("aria-expanded", String(open));
+    });
+
+    navCatalogMenu.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-nav-cat]");
+      if (!btn) return;
+      activeCategory = btn.getAttribute("data-nav-cat") || "all";
+      activeSubcategory = btn.getAttribute("data-nav-sub") || null;
+      renderCategories();
+      renderProducts();
+      navCatalogDropdown.classList.remove("open");
+      navCatalogTrigger.setAttribute("aria-expanded", "false");
+      mainNav.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      $("catalog").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!navCatalogDropdown.contains(e.target)) {
+        navCatalogDropdown.classList.remove("open");
+        navCatalogTrigger.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
 
   langToggle.addEventListener("click", () => {
     lang = lang === "ar" ? "fr" : "ar";
