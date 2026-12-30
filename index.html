@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=6" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -142,12 +142,28 @@
             <h2 class="section-title" data-i18n="catalogTitle">أحدث موديلات YIIM Boutique</h2>
           </div>
           <div class="catalog-controls">
-            <label class="sr-only" for="sortSelect" data-i18n="sortLabel">ترتيب حسب</label>
-            <select id="sortSelect" class="sort-select">
-              <option value="featured" data-i18n="sortFeatured">الأبرز</option>
-              <option value="price-asc" data-i18n="sortPriceAsc">السعر: من الأقل للأعلى</option>
-              <option value="price-desc" data-i18n="sortPriceDesc">السعر: من الأعلى للأقل</option>
-            </select>
+            <div class="custom-sort" id="customSort">
+              <button type="button" class="custom-sort-trigger" id="sortTrigger" aria-haspopup="listbox" aria-expanded="false">
+                <svg class="sort-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+                <span class="sort-prefix" data-i18n="sortLabel">ترتيب حسب</span>
+                <strong class="sort-current" id="sortCurrentLabel" data-i18n="sortFeatured">الأبرز</strong>
+                <svg class="sort-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="custom-sort-menu" id="sortMenu" role="listbox">
+                <button type="button" class="sort-option active" data-sort-val="featured" role="option" aria-selected="true">
+                  <span data-i18n="sortFeatured">الأبرز</span>
+                  <span class="sort-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="sort-option" data-sort-val="price-asc" role="option" aria-selected="false">
+                  <span data-i18n="sortPriceAsc">السعر: من الأقل للأعلى</span>
+                  <span class="sort-check" aria-hidden="true">✓</span>
+                </button>
+                <button type="button" class="sort-option" data-sort-val="price-desc" role="option" aria-selected="false">
+                  <span data-i18n="sortPriceDesc">السعر: من الأعلى للأقل</span>
+                  <span class="sort-check" aria-hidden="true">✓</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -527,7 +543,7 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/products.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="data/products.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>
