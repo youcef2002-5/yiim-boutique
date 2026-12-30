@@ -90,6 +90,16 @@ db.exec(`
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP
   );
 
+  CREATE TABLE IF NOT EXISTS wilaya_shipping (
+    code TEXT PRIMARY KEY,
+    name_ar TEXT NOT NULL,
+    name_fr TEXT NOT NULL,
+    desk_fee INTEGER NOT NULL DEFAULT 450,
+    home_fee INTEGER NOT NULL DEFAULT 650,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    sort_order INTEGER NOT NULL DEFAULT 0
+  );
+
   CREATE TABLE IF NOT EXISTS order_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
@@ -213,6 +223,27 @@ seedInitialData();
   }
 })();
 
+// Seed & sync all 69 official Algerian wilayas with editable Home & Stop Desk fees
+(function seedWilayaShipping() {
+  if (SEED && Array.isArray(SEED.wilayas)) {
+    const stmt = db.prepare(`
+      INSERT OR IGNORE INTO wilaya_shipping
+        (code, name_ar, name_fr, desk_fee, home_fee, enabled, sort_order)
+      VALUES (?, ?, ?, ?, ?, 1, ?)
+    `);
+    SEED.wilayas.forEach((w, idx) => {
+      stmt.run(
+        w.code,
+        w.ar,
+        w.fr,
+        Math.max(0, Math.round(Number(w.deskFee ?? w.fee ?? 450))),
+        Math.max(0, Math.round(Number(w.homeFee ?? w.fee ?? 650))),
+        idx + 1
+      );
+    });
+  }
+})();
+
 /* ==========================================================================
    Row Mappers
    ========================================================================== */
@@ -251,6 +282,61 @@ function getSettingsMap() {
   const map = {};
   for (const r of rows) map[r.key] = r.value;
   return map;
+}
+
+function listWilayas({ includeDisabled = false } = {}) {
+  const sql = includeDisabled
+    ? "SELECT * FROM wilaya_shipping ORDER BY sort_order ASC, code ASC"
+    : "SELECT * FROM wilaya_shipping WHERE enabled = 1 ORDER BY sort_order ASC, code ASC";
+  return db
+    .prepare(sql)
+    .all()
+    .map((r) => ({
+      code: r.code,
+      ar: r.name_ar,
+      fr: r.name_fr,
+      deskFee: Number(r.desk_fee),
+      homeFee: Number(r.home_fee),
+      fee: Number(r.home_fee),
+      enabled: Boolean(r.enabled)
+    }));
+}
+
+function updateWilayaShipping(updates) {
+  const list = Array.isArray(updates) ? updates : [updates];
+  const stmt = db.prepare(`
+    UPDATE wilaya_shipping
+    SET desk_fee = ?, home_fee = ?, enabled = ?
+    WHERE code = ?
+  `);
+
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    for (const item of list) {
+      if (!item || !item.code) continue;
+      const existing = db
+        .prepare("SELECT * FROM wilaya_shipping WHERE code = ?")
+        .get(String(item.code));
+      if (!existing) continue;
+      const deskFee =
+        item.deskFee !== undefined
+          ? Math.max(0, Math.round(Number(item.deskFee) || 0))
+          : Number(existing.desk_fee);
+      const homeFee =
+        item.homeFee !== undefined
+          ? Math.max(0, Math.round(Number(item.homeFee) || 0))
+          : Number(existing.home_fee);
+      const enabled =
+        item.enabled !== undefined ? (item.enabled ? 1 : 0) : Number(existing.enabled);
+      stmt.run(deskFee, homeFee, enabled, String(item.code));
+    }
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+
+  return listWilayas({ includeDisabled: true });
 }
 
 function listProducts({ includeInactive = false } = {}) {
@@ -463,7 +549,9 @@ function getOrderById(id) {
 function createOrder(payload) {
   const customerName = String(payload.customerName || "").trim();
   const customerPhone = String(payload.customerPhone || "").trim();
-  const deliveryMode = payload.deliveryMode === "pickup" ? "pickup" : "delivery";
+  const rawMode = String(payload.deliveryMode || "home");
+  const deliveryMode =
+    rawMode === "pickup" ? "pickup" : rawMode === "desk" ? "desk" : "home";
   const wilayaCode = String(payload.wilayaCode || "29").trim();
   const address = String(payload.address || "").trim();
   const lang = payload.lang === "fr" ? "fr" : "ar";
@@ -479,22 +567,52 @@ function createOrder(payload) {
     throw err;
   }
 
+  if (deliveryMode === "home" && address.length < 3) {
+    const err = new Error(
+      lang === "fr"
+        ? "Veuillez indiquer votre commune ou adresse pour la livraison à domicile."
+        : "يرجى إدخال البلدية أو العنوان للتوصيل إلى المنزل."
+    );
+    err.statusCode = 400;
+    throw err;
+  }
+
   if (rawItems.length === 0) {
     const err = new Error(lang === "fr" ? "Le panier est vide." : "السلة فارغة.");
     err.statusCode = 400;
     throw err;
   }
 
-  const wilayaObj = (SEED.wilayas || []).find((w) => w.code === wilayaCode);
-  const shippingFee = deliveryMode === "pickup" ? 0 : wilayaObj ? wilayaObj.fee : 500;
+  const allWilayas = listWilayas({ includeDisabled: true });
+  const wilayaObj = allWilayas.find((w) => w.code === wilayaCode);
+  const shippingFee =
+    deliveryMode === "pickup"
+      ? 0
+      : deliveryMode === "desk"
+      ? wilayaObj
+        ? wilayaObj.deskFee
+        : 450
+      : wilayaObj
+      ? wilayaObj.homeFee
+      : 650;
+
+  const modeTag =
+    deliveryMode === "pickup"
+      ? ""
+      : deliveryMode === "desk"
+      ? lang === "fr"
+        ? " (Stop Desk)"
+        : " (توصيل للمكتب)"
+      : lang === "fr"
+      ? " (À domicile)"
+      : " (توصيل للمنزل)";
+
   const wilayaName =
     deliveryMode === "pickup"
       ? lang === "fr"
         ? "Retrait boutique (Mascara)"
         : "استلام من المحل (معسكر)"
-      : wilayaObj
-      ? wilayaObj[lang]
-      : wilayaCode;
+      : `${wilayaObj ? wilayaObj[lang] : wilayaCode}${modeTag}`;
 
   db.exec("BEGIN IMMEDIATE");
   try {
@@ -773,6 +891,7 @@ function getDashboardSummary() {
     },
     settings,
     categories: SEED.categories,
+    wilayas: listWilayas({ includeDisabled: true }),
     products,
     orders
   };
@@ -783,6 +902,8 @@ module.exports = {
   DB_PATH,
   getSessionSecret,
   getSettingsMap,
+  listWilayas,
+  updateWilayaShipping,
   listProducts,
   getProductById,
   createProduct,
