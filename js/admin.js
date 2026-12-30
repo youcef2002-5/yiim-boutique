@@ -690,6 +690,28 @@
     showToast("تم تحديث البيانات ✓");
   });
 
+  const publishLiveBtn = $("publishLiveBtn");
+  if (publishLiveBtn) {
+    publishLiveBtn.addEventListener("click", async () => {
+      const originalText = publishLiveBtn.textContent;
+      publishLiveBtn.disabled = true;
+      publishLiveBtn.textContent = "جاري النشر...";
+      try {
+        const res = await api("/api/admin/publish-live", { method: "POST" });
+        if (res.published) {
+          showToast("تم نشر تعديلاتك على رابط العملاء بنجاح ✓ (تظهر خلال ~30 ثانية)");
+        } else {
+          showToast(res.message || "تم حفظ التعديلات محلياً");
+        }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        publishLiveBtn.disabled = false;
+        publishLiveBtn.textContent = originalText;
+      }
+    });
+  }
+
   // Tabs
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
