@@ -744,6 +744,130 @@ img { max-width: 100%; display: block; }
 
 .shipping-fee-input:focus { border-color: var(--accent); outline: none; }
 
+/* Categories & Sub-Categories Manager */
+.categories-add-card {
+  margin-bottom: 1.25rem;
+}
+
+.cat-add-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.cat-add-form input {
+  height: 42px;
+  padding: 0 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+
+.cat-add-form input:focus { border-color: var(--accent); outline: none; }
+
+.categories-manager-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.cat-manager-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.cat-manager-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.cat-manager-title {
+  margin: 0;
+  font-size: 1.04rem;
+}
+
+.cat-manager-fr {
+  font-size: 0.78rem;
+  color: var(--ink-subtle);
+}
+
+.subcat-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  min-height: 30px;
+}
+
+.subcat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  border: 1px solid var(--accent-soft);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.subcat-chip button {
+  border: none;
+  background: transparent;
+  color: var(--red);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.subcat-empty-hint {
+  font-size: 0.8rem;
+  color: var(--ink-subtle);
+}
+
+.subcat-inline-form {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.subcat-inline-form input {
+  flex: 1;
+  height: 36px;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  font-size: 0.84rem;
+}
+
+.subcat-inline-form input:focus { border-color: var(--accent); outline: none; }
+
+.cat-checkbox-sub {
+  background: var(--surface-soft);
+  border-color: var(--accent-soft);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 780px) {
+  .cat-add-form,
+  .categories-manager-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Settings Lock Gate & Grid */
 .settings-lock-wrap {
   display: flex;
