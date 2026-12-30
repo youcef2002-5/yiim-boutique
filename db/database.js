@@ -424,22 +424,44 @@ function deleteCategory(id) {
   return listCategoriesTree();
 }
 
+function normalizeStaticAssetPath(url) {
+  const s = String(url || "").trim();
+  if (s.startsWith("/uploads/") || s.startsWith("/assets/")) {
+    return s.slice(1);
+  }
+  return s;
+}
+
 function exportStaticProductsJs() {
+  const rawSettings = getSettingsMap();
+  const settings = { ...rawSettings };
+  ["hero_image", "bridal_image", "logo_image"].forEach((k) => {
+    if (settings[k]) settings[k] = normalizeStaticAssetPath(settings[k]);
+  });
+
+  const products = listProducts({ includeInactive: false }).map((p) => ({
+    ...p,
+    image: normalizeStaticAssetPath(p.image)
+  }));
+
   const payload = {
     store: SEED.store,
-    settings: getSettingsMap(),
+    settings,
     categories: listStorefrontCategories(),
-    products: listProducts({ includeInactive: false }),
-    wilayas: listWilayas({ includeDisabled: false })
+    products,
+    wilayas: listWilayas({ includeDisabled: false }),
+    exportedAt: new Date().toISOString()
   };
 
-  const fileContent = `/**
+  const jsonContent = JSON.stringify(payload, null, 2);
+  const jsContent = `/**
  * YIIM Boutique — بيانات المتجر (متزامنة تلقائياً مع قاعدة البيانات SQLite)
  */
-window.YIIM_DATA = ${JSON.stringify(payload, null, 2)};
+window.YIIM_DATA = ${jsonContent};
 `;
-  fs.writeFileSync(path.join(ROOT_DIR, "data", "products.js"), fileContent, "utf8");
-  return true;
+  fs.writeFileSync(path.join(ROOT_DIR, "data", "products.js"), jsContent, "utf8");
+  fs.writeFileSync(path.join(ROOT_DIR, "data", "storefront.json"), jsonContent, "utf8");
+  return payload;
 }
 
 function listWilayas({ includeDisabled = false } = {}) {
