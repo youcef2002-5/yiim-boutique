@@ -8,7 +8,12 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const { execFile } = require("node:child_process");
 const DB = require("./db/database");
+
+const GH_CLI_PATH =
+  "C:\\Users\\ARES\\.gemini\\config\\plugins\\github\\skills\\github\\scripts\\gh.cmd";
+const GITHUB_REPO = "youcef2002-5/yiim-boutique";
 
 const ROOT_DIR = __dirname;
 const UPLOADS_DIR = path.join(ROOT_DIR, "uploads");
@@ -351,6 +356,89 @@ async function handleRequest(req, res) {
           const ok = DB.deleteOrder(orderId);
           if (!ok) return sendJson(res, 404, { error: "الطلب غير موجود." });
           return sendJson(res, 200, { ok: true });
+        }
+      }
+
+      // Export SQLite state & publish directly to GitHub Pages
+      if (method === "POST" && pathname === "/api/admin/publish-live") {
+        const exported = DB.exportStaticProductsJs();
+        const filesToSync = ["data/products.js", "data/storefront.json"];
+
+        // Include any locally uploaded images referenced by active products or site settings
+        const candidateUrls = [
+          exported.settings?.hero_image,
+          exported.settings?.bridal_image,
+          exported.settings?.logo_image,
+          ...(exported.products || []).map((p) => p.image)
+        ];
+        for (const u of candidateUrls) {
+          if (typeof u === "string" && u.startsWith("uploads/")) {
+            const fullImg = path.join(ROOT_DIR, u);
+            if (fs.existsSync(fullImg) && !filesToSync.includes(u)) {
+              filesToSync.push(u);
+            }
+          }
+        }
+
+        const runGh = (args) =>
+          new Promise((resolve, reject) => {
+            execFile(
+              "cmd.exe",
+              ["/c", GH_CLI_PATH, ...args],
+              { windowsHide: true, maxBuffer: 10 * 1024 * 1024 },
+              (err, stdout, stderr) => {
+                if (err) return reject(new Error((stderr || err.message || "").trim()));
+                resolve(String(stdout || "").trim());
+              }
+            );
+          });
+
+        try {
+          if (!fs.existsSync(GH_CLI_PATH)) {
+            throw new Error("أداة النشر GitHub CLI غير متوفرة حالياً.");
+          }
+          const tmpJson = path.join(ROOT_DIR, "db", ".publish_payload.json");
+          for (const relPath of filesToSync) {
+            const absFile = path.join(ROOT_DIR, relPath);
+            const b64 = fs.readFileSync(absFile).toString("base64");
+            let sha = null;
+            try {
+              sha = await runGh(["api", `repos/${GITHUB_REPO}/contents/${relPath}`, "--jq", ".sha"]);
+            } catch {
+              sha = null;
+            }
+            const payload = {
+              message: `Publish live storefront update (${relPath})`,
+              content: b64,
+              ...(sha ? { sha } : {})
+            };
+            fs.writeFileSync(tmpJson, JSON.stringify(payload), "utf8");
+            await runGh([
+              "api",
+              "-X",
+              "PUT",
+              `repos/${GITHUB_REPO}/contents/${relPath}`,
+              "--input",
+              tmpJson,
+              "--jq",
+              ".content.path"
+            ]);
+          }
+          try { fs.unlinkSync(tmpJson); } catch {}
+          return sendJson(res, 200, {
+            ok: true,
+            published: true,
+            files: filesToSync,
+            url: "https://youcef2002-5.github.io/yiim-boutique/"
+          });
+        } catch (pubErr) {
+          return sendJson(res, 200, {
+            ok: true,
+            published: false,
+            message:
+              "تم تحديث الملفات المحلية (data/products.js و storefront.json)، لكن تعذر الرفع التلقائي إلى GitHub: " +
+              (pubErr.message || "")
+          });
         }
       }
 
