@@ -607,6 +607,12 @@
 
     renderSubcategories();
     renderNavCatalogMenu();
+
+    // Sync dedicated Bridal nav/banner visibility with whether the 'bridal' category exists
+    const hasBridal = DATA.categories.some((c) => c.id === "bridal");
+    document.querySelectorAll(".js-bridal-el").forEach((el) => {
+      el.hidden = !hasBridal;
+    });
   }
 
   function renderNavCatalogMenu() {

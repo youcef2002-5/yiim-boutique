@@ -398,36 +398,65 @@ async function handleRequest(req, res) {
             throw new Error("أداة النشر GitHub CLI غير متوفرة حالياً.");
           }
           const tmpJson = path.join(ROOT_DIR, "db", ".publish_payload.json");
+          const ghApiPost = async (endpoint, obj, methodName = "POST") => {
+            fs.writeFileSync(tmpJson, JSON.stringify(obj), "utf8");
+            const out = await runGh([
+              "api",
+              "-X",
+              methodName,
+              endpoint,
+              "--input",
+              tmpJson
+            ]);
+            return JSON.parse(out);
+          };
+
+          // Atomic single commit via GitHub Git Data API (triggers only 1 GitHub Pages build!)
+          const refInfo = JSON.parse(
+            await runGh(["api", `repos/${GITHUB_REPO}/git/ref/heads/main`])
+          );
+          const headSha = refInfo.object.sha;
+          const headCommit = JSON.parse(
+            await runGh(["api", `repos/${GITHUB_REPO}/git/commits/${headSha}`])
+          );
+          const baseTreeSha = headCommit.tree.sha;
+
+          const treeEntries = [];
           for (const relPath of filesToSync) {
             const absFile = path.join(ROOT_DIR, relPath);
             const b64 = fs.readFileSync(absFile).toString("base64");
-            let sha = null;
-            try {
-              sha = await runGh(["api", `repos/${GITHUB_REPO}/contents/${relPath}`, "--jq", ".sha"]);
-            } catch {
-              sha = null;
-            }
-            const payload = {
-              message: `Publish live storefront update (${relPath})`,
+            const blob = await ghApiPost(`repos/${GITHUB_REPO}/git/blobs`, {
               content: b64,
-              ...(sha ? { sha } : {})
-            };
-            fs.writeFileSync(tmpJson, JSON.stringify(payload), "utf8");
-            await runGh([
-              "api",
-              "-X",
-              "PUT",
-              `repos/${GITHUB_REPO}/contents/${relPath}`,
-              "--input",
-              tmpJson,
-              "--jq",
-              ".content.path"
-            ]);
+              encoding: "base64"
+            });
+            treeEntries.push({
+              path: relPath,
+              mode: "100644",
+              type: "blob",
+              sha: blob.sha
+            });
           }
+
+          const newTree = await ghApiPost(`repos/${GITHUB_REPO}/git/trees`, {
+            base_tree: baseTreeSha,
+            tree: treeEntries
+          });
+          const newCommit = await ghApiPost(`repos/${GITHUB_REPO}/git/commits`, {
+            message: "Publish live YIIM Boutique storefront update",
+            tree: newTree.sha,
+            parents: [headSha]
+          });
+          await ghApiPost(
+            `repos/${GITHUB_REPO}/git/refs/heads/main`,
+            { sha: newCommit.sha },
+            "PATCH"
+          );
+
           try { fs.unlinkSync(tmpJson); } catch {}
           return sendJson(res, 200, {
             ok: true,
             published: true,
+            commit: newCommit.sha,
             files: filesToSync,
             url: "https://youcef2002-5.github.io/yiim-boutique/"
           });
