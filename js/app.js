@@ -50,6 +50,7 @@
       allInCategory: "الكل في {name}",
       subcatPrefix: "اختيارات {name}:",
       emptyCategory: "لا توجد منتجات مضافة في هذه الخانة حالياً.",
+      emptyPromo: "لا توجد تخفيضات متوفرة حالياً — ترقّبي عروضنا القادمة!",
       sortLabel: "ترتيب حسب",
       sortFeatured: "الأبرز",
       sortPriceAsc: "السعر: من الأقل للأعلى",
@@ -157,6 +158,7 @@
       allInCategory: "Tout ({name})",
       subcatPrefix: "Options {name} :",
       emptyCategory: "Aucun article dans cette catégorie pour le moment.",
+      emptyPromo: "Aucune promotion en cours pour le moment — restez à l'écoute !",
       sortLabel: "Trier par",
       sortFeatured: "Populaires",
       sortPriceAsc: "Prix : croissant",
@@ -491,7 +493,7 @@
     const promoItems = DATA.products.filter(isProductOnPromo);
     const hasPromos = promoItems.length > 0;
     promotionsSection.hidden = !hasPromos;
-    if (navPromoLink) navPromoLink.hidden = !hasPromos;
+    if (navPromoLink) navPromoLink.hidden = false;
     if (!hasPromos) {
       promoGrid.innerHTML = "";
       return;
@@ -544,14 +546,7 @@
      Categories & Product Grid
      ======================================================================== */
   function renderCategories() {
-    const hasPromos = DATA.products.some(isProductOnPromo);
-    if (!hasPromos && activeCategory === "promo") {
-      activeCategory = "all";
-      activeSubcategory = null;
-    }
-    const visibleCategories = DATA.categories.filter(
-      (cat) => cat.id !== "promo" || hasPromos
-    );
+    const visibleCategories = DATA.categories;
     if (!visibleCategories.some((c) => c.id === activeCategory)) {
       activeCategory = "all";
       activeSubcategory = null;
@@ -647,7 +642,8 @@
     const lowThreshold = getLowStockThreshold();
 
     if (items.length === 0) {
-      productGrid.innerHTML = `<div class="empty-catalog-msg">${t("emptyCategory")}</div>`;
+      const msg = activeCategory === "promo" ? t("emptyPromo") : t("emptyCategory");
+      productGrid.innerHTML = `<div class="empty-catalog-msg">${msg}</div>`;
       return;
     }
 
@@ -1172,6 +1168,22 @@
     activeSort = e.target.value;
     renderProducts();
   });
+
+  if (navPromoLink) {
+    navPromoLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      const hasPromos = DATA.products.some(isProductOnPromo);
+      if (hasPromos && promotionsSection && !promotionsSection.hidden) {
+        promotionsSection.scrollIntoView({ behavior: "smooth" });
+      } else {
+        activeCategory = "promo";
+        activeSubcategory = null;
+        renderCategories();
+        renderProducts();
+        $("catalog").scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  }
 
   if (viewAllPromosBtn) {
     viewAllPromosBtn.addEventListener("click", () => {
