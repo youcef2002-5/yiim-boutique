@@ -227,6 +227,11 @@ button {
   transform: scaleX(1);
 }
 
+.nav-link.nav-promo {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -639,6 +644,87 @@ html[lang="fr"] .section-title {
   background: var(--ink);
   border-color: var(--ink);
   color: #ffffff;
+}
+
+/* Promotions Showcase Section */
+.promo-section {
+  padding-top: 1.2rem;
+  padding-bottom: 1.6rem;
+}
+
+.promo-shell {
+  background: linear-gradient(135deg, #fff4f6 0%, #fae6ec 100%);
+  border: 1px solid rgba(184, 108, 124, 0.24);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+}
+
+.promo-header {
+  margin-bottom: 1.6rem;
+}
+
+.promo-pill-kicker {
+  display: inline-block;
+  padding: 0.26rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-dark);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 0.55rem;
+}
+
+.btn-sm-pad {
+  padding: 0.62rem 1.25rem;
+  font-size: 0.86rem;
+}
+
+.promo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.promo-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(184, 108, 124, 0.2);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.promo-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+.promo-discount-tag {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  padding: 0.28rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: #b92642;
+  color: #ffffff;
+  font-family: var(--font-fr);
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(185, 38, 66, 0.28);
+}
+
+.promo-savings {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #b92642;
+  background: #fdecef;
+  padding: 0.16rem 0.6rem;
+  border-radius: var(--radius-pill);
+  margin-bottom: 0.5rem;
+  align-self: flex-start;
 }
 
 /* Product Grid & Cards */
@@ -1589,9 +1675,9 @@ html[dir="ltr"] .drawer-panel {
 
 .delivery-mode-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.55rem;
-  margin-bottom: 1rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
 }
 
 .delivery-tab {
@@ -1599,13 +1685,22 @@ html[dir="ltr"] .drawer-panel {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 0.65rem 0.6rem;
+  padding: 0.6rem 0.45rem;
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--border-strong);
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 0.77rem;
+  font-weight: 700;
   cursor: pointer;
   transition: all var(--transition);
+}
+
+.delivery-mode-hint {
+  font-size: 0.78rem;
+  color: var(--accent-dark);
+  background: var(--bg-soft);
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  margin-bottom: 0.9rem;
 }
 
 .delivery-tab input {
@@ -1783,7 +1878,8 @@ html[dir="ltr"] .toast.show {
     grid-template-columns: 1fr;
   }
 
-  .product-grid {
+  .product-grid,
+  .promo-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1825,7 +1921,8 @@ html[dir="ltr"] .toast.show {
     display: none;
   }
 
-  .product-grid {
+  .product-grid,
+  .promo-grid {
     grid-template-columns: 1fr;
   }
 
