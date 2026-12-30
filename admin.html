@@ -92,6 +92,9 @@
         <button type="button" class="tab-btn" data-tab="products" role="tab" aria-selected="false">
           المنتجات والصور والمخزون <span class="tab-count" id="tabProductsCount">0</span>
         </button>
+        <button type="button" class="tab-btn" data-tab="categories" role="tab" aria-selected="false">
+          الخانات والأقسام <span class="tab-count" id="tabCategoriesCount">0</span>
+        </button>
         <button type="button" class="tab-btn" data-tab="shipping" role="tab" aria-selected="false">
           أسعار التوصيل <span class="tab-count">69</span>
         </button>
@@ -135,6 +138,21 @@
         </div>
 
         <div class="products-admin-grid" id="productsAdminGrid"></div>
+      </section>
+
+      <!-- TAB: CATEGORIES & SUB-CATEGORIES MANAGER -->
+      <section class="tab-panel" id="tab-categories" hidden>
+        <div class="panel-card categories-add-card">
+          <h2 class="panel-title">إضافة خانة رئيسية جديدة</h2>
+          <p class="panel-desc">أضف خانات جديدة (مثل: إكسسوارات، بيجامات شتوية...) أو أضف اختيارات فرعية داخل أي خانة موجودة مثل لانجري.</p>
+          <form id="addMainCategoryForm" class="cat-add-form">
+            <input type="text" id="newCatNameAr" required placeholder="اسم الخانة بالعربية (مثال: بيجامات شتوية)" />
+            <input type="text" id="newCatNameFr" dir="ltr" placeholder="Nom en français (optionnel)" />
+            <button type="submit" class="btn btn-primary">+ إضافة الخانة</button>
+          </form>
+        </div>
+
+        <div class="categories-manager-grid" id="categoriesManagerGrid"></div>
       </section>
 
       <!-- TAB: SHIPPING PRICES (69 WILAYAS) -->
