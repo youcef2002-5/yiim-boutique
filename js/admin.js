@@ -478,13 +478,16 @@
     if (!editPromoPreview) return;
     const price = Number(editPrice.value) || 0;
     const oldPrice = Number(editOldPrice.value) || 0;
+    const promoCheckbox = editCategoriesGroup.querySelector('input[value="promo"]');
     if (oldPrice > price && price > 0) {
       const pct = Math.round(((oldPrice - price) / oldPrice) * 100);
       const saved = oldPrice - price;
       editPromoPreview.textContent = `✓ تخفيض نشط (Promotion): خصم ${pct}% — توفر الزبونة ${formatDA(saved)} وسيظهر المنتج تلقائياً في خانة التخفيضات.`;
       editPromoPreview.hidden = false;
+      if (promoCheckbox) promoCheckbox.checked = true;
     } else {
       editPromoPreview.hidden = true;
+      if (promoCheckbox && !editOldPrice.value.trim()) promoCheckbox.checked = false;
     }
   }
 
