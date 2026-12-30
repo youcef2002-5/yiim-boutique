@@ -90,6 +90,14 @@ db.exec(`
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP
   );
 
+  CREATE TABLE IF NOT EXISTS categories (
+    id TEXT PRIMARY KEY,
+    name_ar TEXT NOT NULL,
+    name_fr TEXT NOT NULL,
+    parent_id TEXT DEFAULT NULL REFERENCES categories(id) ON DELETE CASCADE,
+    sort_order INTEGER NOT NULL DEFAULT 0
+  );
+
   CREATE TABLE IF NOT EXISTS wilaya_shipping (
     code TEXT PRIMARY KEY,
     name_ar TEXT NOT NULL,
@@ -223,6 +231,39 @@ seedInitialData();
   }
 })();
 
+// Seed & sync default main categories + Lingerie sub-categories (Deux piece, String, Nuiset)
+(function seedCategories() {
+  const count = db.prepare("SELECT COUNT(*) AS cnt FROM categories").get().cnt;
+  const insertCat = db.prepare(`
+    INSERT OR IGNORE INTO categories (id, name_ar, name_fr, parent_id, sort_order)
+    VALUES (?, ?, ?, ?, ?)
+  `);
+
+  if (count === 0) {
+    const defaults = [
+      { id: "bridal", ar: "جهاز العروس", fr: "Trousseau Mariée", parentId: null, sort: 1 },
+      { id: "packs", ar: "باك التوفير", fr: "Packs", parentId: null, sort: 2 },
+      { id: "sleepwear", ar: "ملابس النوم", fr: "Nuit & Pyjamas", parentId: null, sort: 3 },
+      { id: "lingerie", ar: "لانجري", fr: "Lingerie", parentId: null, sort: 4 },
+      { id: "dresses", ar: "فساتين ناعمة", fr: "Robes", parentId: null, sort: 5 }
+    ];
+    defaults.forEach((c) => insertCat.run(c.id, c.ar, c.fr, c.parentId, c.sort));
+  }
+
+  // Always ensure Lingerie sub-options exist on first upgrade
+  const hasLingerie = db.prepare("SELECT id FROM categories WHERE id = 'lingerie'").get();
+  if (hasLingerie) {
+    const subCount = db
+      .prepare("SELECT COUNT(*) AS cnt FROM categories WHERE parent_id = 'lingerie'")
+      .get().cnt;
+    if (subCount === 0) {
+      insertCat.run("lingerie-deux-piece", "Deux piece", "Deux piece", "lingerie", 1);
+      insertCat.run("lingerie-string", "String", "String", "lingerie", 2);
+      insertCat.run("lingerie-nuiset", "Nuiset", "Nuiset", "lingerie", 3);
+    }
+  }
+})();
+
 // Seed & sync all 69 official Algerian wilayas with editable Home & Stop Desk fees
 (function seedWilayaShipping() {
   if (SEED && Array.isArray(SEED.wilayas)) {
@@ -282,6 +323,123 @@ function getSettingsMap() {
   const map = {};
   for (const r of rows) map[r.key] = r.value;
   return map;
+}
+
+function listCategoriesTree() {
+  const rows = db
+    .prepare("SELECT * FROM categories ORDER BY sort_order ASC, rowid ASC")
+    .all();
+
+  const mains = rows
+    .filter((r) => !r.parent_id)
+    .map((r) => ({
+      id: r.id,
+      ar: r.name_ar,
+      fr: r.name_fr,
+      parentId: null,
+      sortOrder: Number(r.sort_order || 0),
+      children: []
+    }));
+
+  const byId = new Map(mains.map((m) => [m.id, m]));
+  for (const r of rows) {
+    if (r.parent_id && byId.has(r.parent_id)) {
+      byId.get(r.parent_id).children.push({
+        id: r.id,
+        ar: r.name_ar,
+        fr: r.name_fr,
+        parentId: r.parent_id,
+        sortOrder: Number(r.sort_order || 0)
+      });
+    }
+  }
+
+  return mains;
+}
+
+function listStorefrontCategories() {
+  return [
+    { id: "all", ar: "الكل", fr: "Tout voir", system: true, children: [] },
+    { id: "promo", ar: "تخفيضات", fr: "Promotions", system: true, children: [] },
+    ...listCategoriesTree()
+  ];
+}
+
+function createCategory({ nameAr, nameFr, parentId = null }) {
+  const ar = String(nameAr || "").trim();
+  const fr = String(nameFr || ar).trim();
+  if (!ar) {
+    const err = new Error("يرجى إدخال اسم الخانة.");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  let cleanParent = parentId ? String(parentId).trim() : null;
+  if (cleanParent) {
+    const parentRow = db
+      .prepare("SELECT id, parent_id FROM categories WHERE id = ?")
+      .get(cleanParent);
+    if (!parentRow) {
+      const err = new Error("الخانة الرئيسية غير موجودة.");
+      err.statusCode = 404;
+      throw err;
+    }
+    if (parentRow.parent_id) {
+      cleanParent = parentRow.parent_id;
+    }
+  }
+
+  const slug = (fr || ar)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 24) || "cat";
+  const prefix = cleanParent ? `${cleanParent}-` : "";
+  const id = `${prefix}${slug}-${crypto.randomBytes(2).toString("hex")}`;
+
+  const maxSort = cleanParent
+    ? db
+        .prepare("SELECT COALESCE(MAX(sort_order), 0) AS m FROM categories WHERE parent_id = ?")
+        .get(cleanParent).m
+    : db
+        .prepare("SELECT COALESCE(MAX(sort_order), 0) AS m FROM categories WHERE parent_id IS NULL")
+        .get().m;
+
+  db.prepare(
+    "INSERT INTO categories (id, name_ar, name_fr, parent_id, sort_order) VALUES (?, ?, ?, ?, ?)"
+  ).run(id, ar, fr, cleanParent, Number(maxSort) + 1);
+
+  return listCategoriesTree();
+}
+
+function deleteCategory(id) {
+  const cleanId = String(id || "").trim();
+  if (!cleanId || cleanId === "all" || cleanId === "promo") {
+    const err = new Error("لا يمكن حذف هذه الخانة.");
+    err.statusCode = 400;
+    throw err;
+  }
+  const info = db.prepare("DELETE FROM categories WHERE id = ?").run(cleanId);
+  if (info.changes === 0) return null;
+  return listCategoriesTree();
+}
+
+function exportStaticProductsJs() {
+  const payload = {
+    store: SEED.store,
+    settings: getSettingsMap(),
+    categories: listStorefrontCategories(),
+    products: listProducts({ includeInactive: false }),
+    wilayas: listWilayas({ includeDisabled: false })
+  };
+
+  const fileContent = `/**
+ * YIIM Boutique — بيانات المتجر (متزامنة تلقائياً مع قاعدة البيانات SQLite)
+ */
+window.YIIM_DATA = ${JSON.stringify(payload, null, 2)};
+`;
+  fs.writeFileSync(path.join(ROOT_DIR, "data", "products.js"), fileContent, "utf8");
+  return true;
 }
 
 function listWilayas({ includeDisabled = false } = {}) {
@@ -890,7 +1048,8 @@ function getDashboardSummary() {
       outOfStockCount
     },
     settings,
-    categories: SEED.categories,
+    categories: listStorefrontCategories(),
+    categoriesTree: listCategoriesTree(),
     wilayas: listWilayas({ includeDisabled: true }),
     products,
     orders
@@ -902,6 +1061,11 @@ module.exports = {
   DB_PATH,
   getSessionSecret,
   getSettingsMap,
+  listCategoriesTree,
+  listStorefrontCategories,
+  createCategory,
+  deleteCategory,
+  exportStaticProductsJs,
   listWilayas,
   updateWilayaShipping,
   listProducts,
