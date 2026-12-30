@@ -579,6 +579,7 @@
   function renderNavCatalogMenu() {
     if (!navCatalogMenu) return;
     navCatalogMenu.innerHTML = DATA.categories
+      .filter((cat) => cat.id !== "all" && cat.id !== "promo")
       .map((cat) => {
         const subs = Array.isArray(cat.children) ? cat.children : [];
         const subsHtml = subs.length
