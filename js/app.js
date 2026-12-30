@@ -1,6 +1,7 @@
 /**
  * YIIM Boutique — Interactive Storefront Logic
- * Connected to live SQLite API (/api/storefront & /api/orders) with static fallback.
+ * Bilingual (AR/FR), Promotions Showcase, 3-Way Delivery (Home / Stop Desk / Pickup),
+ * and Live SQLite API sync with static GitHub Pages fallback.
  */
 (function () {
   "use strict";
@@ -8,7 +9,6 @@
   const FALLBACK_DATA = window.YIIM_DATA;
   if (!FALLBACK_DATA) return;
 
-  // Live mutable data store (hydrated from /api/storefront when served by Node backend)
   let DATA = {
     store: FALLBACK_DATA.store,
     settings: { low_stock_threshold: "3" },
@@ -22,7 +22,8 @@
   const I18N = {
     ar: {
       pageTitle: "YIIM Boutique — ملابس نسائية، لانجري وجهاز العروس | معسكر",
-      announcement: "استلام مباشر من محلنا في معسكر وتوصيل إلى 58 ولاية · الدفع عند الاستلام",
+      announcement: "توصيل إلى المنزل أو المكتب لـ 69 ولاية واستلام مجاني من معسكر · الدفع عند الاستلام",
+      navPromotions: "التخفيضات",
       navCatalog: "التشكيلة",
       navBridal: "جهاز العروس",
       navAbout: "عن المتجر",
@@ -31,7 +32,7 @@
       cart: "السلة",
       heroEyebrow: "معسكر · La Gard D · مفتوح يومياً",
       heroTitle: "أناقة ناعمة تليق بكِ، <em>بأسعار في المتناول</em>",
-      heroDesc: "تشكيلة منتقاة بعناية من اللانجري، ملابس النوم الساتان، الفساتين الناعمة، وباقات جهاز العروس الجزائرية — تصفحي الموديلات واطلبي في ثوانٍ عبر واتساب أو استلمي طلبكِ مباشرة من محلنا.",
+      heroDesc: "تشكيلة منتقاة بعناية من اللانجري، ملابس النوم الساتان، الفساتين الناعمة، وباقات جهاز العروس الجزائرية — تصفحي الموديلات واطلبي بالتوصيل للمنزل أو المكتب في ثوانٍ.",
       heroCtaCatalog: "تصفحي التشكيلة",
       heroCtaWhatsapp: "اطلبي عبر واتساب",
       statFollowers: "متابعة على فيسبوك",
@@ -39,6 +40,11 @@
       statPriceLabel: "أسعار تبدأ من",
       statHours: "مفتوح كل أيام الأسبوع",
       floatingTag: "تشكيلة العروس والأناقة اليومية",
+      promoKicker: "عروض وتخفيضات · Promotion",
+      promoTitle: "تخفيضات حصرية لفترة محدودة",
+      promoViewAll: "عرض كل التخفيضات في الكتالوج",
+      promoSave: "وفّري {amount}",
+      promoBadge: "تخفيض",
       catalogKicker: "التشكيلة المختارة",
       catalogTitle: "أحدث موديلات YIIM Boutique",
       sortLabel: "ترتيب حسب",
@@ -64,8 +70,8 @@
       aboutTitle: "تفاصيل تصنع الفرق في كل قطعة",
       feat1Title: "جودة راقية بأسعار مناسبة",
       feat1Desc: "نحرص منذ 2021 على توفير موديلات أنثوية بخامات ناعمة ومريحة وبأسعار معقولة تناسب الجميع.",
-      feat2Title: "استلام من المحل أو توصيل",
-      feat2Desc: "يمكنكِ استلام طلبكِ مباشرة من محلنا في معسكر (La Gard D) مجاناً أو طلب التوصيل لولايتكِ مع الدفع عند الاستلام.",
+      feat2Title: "توصيل للمنزل، للمكتب، أو استلام من المحل",
+      feat2Desc: "اختاري التوصيل لباب منزلكِ أو لمكتب شركة التوصيل في 69 ولاية مع الدفع عند الاستلام، أو الاستلام المجاني من محلنا بمعسكر.",
       feat3Title: "معاملة راقية وثقة 30 ألف متابعة",
       feat3Desc: "متابعة سريعة للطلبات والرد على استفسارات المقاسات والألوان بكل لطف واحترافية طيلة أيام الأسبوع.",
       contactKicker: "زورونا أو تواصلوا معنا",
@@ -85,15 +91,21 @@
       sizeLabel: "المقاس:",
       cartTitle: "سلة المشتريات",
       cartEmpty: "سلتكِ فارغة حالياً — اكتشفي تشكيلتنا الناعمة!",
-      checkoutHeading: "معلومات الطلب والاستلام",
-      modeDelivery: "توصيل للولاية",
-      modePickup: "استلام من المحل (مجاني)",
+      checkoutHeading: "معلومات الطلب والتوصيل",
+      modeHome: "توصيل للمنزل",
+      modeDesk: "للمكتب (Stop Desk)",
+      modePickup: "من المحل (مجاني)",
+      hintHome: "توصيل مباشر حتى باب المنزل مع الدفع عند الاستلام.",
+      hintDesk: "استلام من مكتب شركة التوصيل في ولايتكِ بسعر أقل.",
+      hintPickup: "استلام مجاني مباشرة من محلنا في La Gard D، معسكر.",
       fieldName: "الاسم الكامل *",
       fieldPhone: "رقم الهاتف *",
       fieldWilaya: "الولاية *",
-      fieldAddress: "البلدية أو العنوان (اختياري)",
+      fieldAddressHome: "البلدية والعنوان الكامل (للتوصيل للمنزل) *",
+      fieldAddressDesk: "البلدية أو المكتب المفضل (اختياري)",
       namePlaceholder: "مثال: سارة بن علي",
-      addressPlaceholder: "البلدية / الحي",
+      addressPlaceholderHome: "البلدية / الحي / رقم العمارة",
+      addressPlaceholderDesk: "البلدية (اختياري)",
       subtotal: "المجموع الفرعي",
       shippingFee: "التوصيل",
       free: "مجاني",
@@ -101,7 +113,7 @@
       confirmOrderBtn: "تأكيد الطلب وتسجيله",
       submittingOrder: "جاري تسجيل الطلب...",
       orderSuccessTitle: "تم تسجيل طلبكِ بنجاح!",
-      orderSuccessDesc: "وصل طلبكِ إلى نظام المتجر، ويمكنكِ أيضاً إرسال نسخة سريعة عبر واتساب لتأكيده فوراً.",
+      orderSuccessDesc: "اضغطي على الزر أدناه لإرسال تفاصيل الطلب مباشرة إلى واتساب المتجر لتأكيده فوراً.",
       openWhatsappBtn: "إرسال تأكيد عبر واتساب",
       continueShopping: "متابعة التسوق",
       remove: "حذف",
@@ -109,11 +121,13 @@
       toastAdded: "تمت الإضافة إلى السلة ✓",
       toastMaxStock: "وصلتِ للحد الأقصى المتوفر في المخزون",
       errorRequired: "يرجى إدخال الاسم الكامل ورقم هاتف جزائري صحيح.",
+      errorAddressRequired: "يرجى إدخال البلدية أو العنوان للتوصيل إلى المنزل.",
       orderRefPrefix: "رقم الطلب:"
     },
     fr: {
       pageTitle: "YIIM Boutique — Lingerie, Vêtements de femme & Trousseau | Mascara",
-      announcement: "Retrait gratuit en boutique à Mascara & livraison 58 wilayas · Paiement à la livraison",
+      announcement: "Livraison à domicile ou Stop Desk (69 wilayas) & retrait gratuit à Mascara · Paiement à la livraison",
+      navPromotions: "Promotions",
       navCatalog: "Collection",
       navBridal: "Trousseau Mariée",
       navAbout: "À propos",
@@ -122,7 +136,7 @@
       cart: "Panier",
       heroEyebrow: "Mascara · La Gard D · Ouvert 7j/7",
       heroTitle: "Une élégance douce, <em>à prix raisonnables</em>",
-      heroDesc: "Une sélection raffinée de lingerie, pyjamas en satin, robes féminines et packs trousseau de mariée — parcourez nos nouveautés et commandez en quelques secondes.",
+      heroDesc: "Une sélection raffinée de lingerie, pyjamas en satin, robes féminines et packs trousseau de mariée — livraison à domicile, Stop Desk ou retrait en boutique.",
       heroCtaCatalog: "Découvrir la collection",
       heroCtaWhatsapp: "Commander sur WhatsApp",
       statFollowers: "Abonnées Facebook",
@@ -130,6 +144,11 @@
       statPriceLabel: "Prix dès",
       statHours: "Ouvert 7 jours / 7",
       floatingTag: "Trousseau & Élégance au quotidien",
+      promoKicker: "Offres Spéciales · Promotion",
+      promoTitle: "Promotions exclusives du moment",
+      promoViewAll: "Voir toutes les promos",
+      promoSave: "Économisez {amount}",
+      promoBadge: "Promo",
       catalogKicker: "Sélection du moment",
       catalogTitle: "Nouveautés YIIM Boutique",
       sortLabel: "Trier par",
@@ -155,8 +174,8 @@
       aboutTitle: "Des détails pensés pour votre confort",
       feat1Title: "Qualité soignée à prix doux",
       feat1Desc: "Depuis 2021, nous proposons des pièces féminines agréables à porter à des prix accessibles à toutes.",
-      feat2Title: "Retrait boutique ou livraison",
-      feat2Desc: "Retrait gratuit à La Gard D (Mascara) ou livraison dans les 58 wilayas avec paiement à la réception.",
+      feat2Title: "Domicile, Stop Desk ou retrait boutique",
+      feat2Desc: "Livraison à domicile ou en bureau Stop Desk dans les 69 wilayas, ou retrait gratuit à La Gard D (Mascara).",
       feat3Title: "Accueil chaleureux & 30K abonnées",
       feat3Desc: "Une équipe à l'écoute tous les jours pour vous guider sur les coupes, tailles et disponibilités.",
       contactKicker: "Nous visiter ou nous écrire",
@@ -177,14 +196,20 @@
       cartTitle: "Votre panier",
       cartEmpty: "Votre panier est vide — découvrez notre nouvelle collection !",
       checkoutHeading: "Coordonnées & Livraison",
-      modeDelivery: "Livraison Wilaya",
-      modePickup: "Retrait boutique (Gratuit)",
+      modeHome: "À domicile",
+      modeDesk: "Stop Desk",
+      modePickup: "Boutique (Gratuit)",
+      hintHome: "Livraison directe chez vous avec paiement à la réception.",
+      hintDesk: "Retrait au bureau de livraison de votre wilaya à tarif réduit.",
+      hintPickup: "Retrait gratuit directement à notre boutique La Gard D, Mascara.",
       fieldName: "Nom complet *",
       fieldPhone: "Numéro de téléphone *",
       fieldWilaya: "Wilaya *",
-      fieldAddress: "Commune ou adresse (optionnel)",
+      fieldAddressHome: "Commune & adresse complète (domicile) *",
+      fieldAddressDesk: "Commune / bureau souhaité (optionnel)",
       namePlaceholder: "Ex : Sarah Benali",
-      addressPlaceholder: "Commune / Quartier",
+      addressPlaceholderHome: "Commune / Quartier / Rue",
+      addressPlaceholderDesk: "Commune (optionnel)",
       subtotal: "Sous-total",
       shippingFee: "Livraison",
       free: "Gratuit",
@@ -192,7 +217,7 @@
       confirmOrderBtn: "Confirmer la commande",
       submittingOrder: "Enregistrement en cours...",
       orderSuccessTitle: "Commande enregistrée !",
-      orderSuccessDesc: "Votre commande est bien enregistrée en boutique. Vous pouvez aussi envoyer un récapitulatif sur WhatsApp.",
+      orderSuccessDesc: "Cliquez ci-dessous pour envoyer le récapitulatif directement sur le WhatsApp de la boutique.",
       openWhatsappBtn: "Envoyer sur WhatsApp",
       continueShopping: "Continuer mes achats",
       remove: "Retirer",
@@ -200,6 +225,7 @@
       toastAdded: "Ajouté au panier ✓",
       toastMaxStock: "Quantité maximale en stock atteinte",
       errorRequired: "Veuillez saisir votre nom complet et un numéro de téléphone valide.",
+      errorAddressRequired: "Veuillez saisir votre commune ou adresse pour la livraison à domicile.",
       orderRefPrefix: "Référence :"
     }
   };
@@ -208,10 +234,9 @@
   let lang = "ar";
   let activeCategory = "all";
   let activeSort = "featured";
-  let deliveryMode = "delivery";
+  let deliveryMode = "home"; // "home" | "desk" | "pickup"
   let cart = loadCart();
 
-  // Modal active product state
   let modalProduct = null;
   let modalColorIdx = 0;
   let modalSizeIdx = 0;
@@ -224,6 +249,9 @@
   const menuToggle = $("menuToggle");
   const langToggle = $("langToggle");
   const langLabel = $("langLabel");
+  const promotionsSection = $("promotions");
+  const promoGrid = $("promoGrid");
+  const viewAllPromosBtn = $("viewAllPromosBtn");
   const categoryBar = $("categoryBar");
   const productGrid = $("productGrid");
   const sortSelect = $("sortSelect");
@@ -269,14 +297,17 @@
   const customerPhone = $("customerPhone");
   const customerWilaya = $("customerWilaya");
   const customerAddress = $("customerAddress");
+  const addressFieldLabel = $("addressFieldLabel");
   const wilayaFieldWrap = $("wilayaFieldWrap");
   const communeFieldWrap = $("communeFieldWrap");
+  const deliveryModeHint = $("deliveryModeHint");
   const formError = $("formError");
   const cartSubtotal = $("cartSubtotal");
   const cartShipping = $("cartShipping");
   const cartTotal = $("cartTotal");
   const submitOrderBtn = $("submitOrderBtn");
-  const tabDelivery = $("tabDelivery");
+  const tabHome = $("tabHome");
+  const tabDesk = $("tabDesk");
   const tabPickup = $("tabPickup");
   const toastEl = $("toast");
 
@@ -292,6 +323,17 @@
     return Math.max(1, Number(DATA.settings?.low_stock_threshold) || 3);
   }
 
+  function isProductOnPromo(p) {
+    const hasDiscount = Number(p.oldPrice) > Number(p.price);
+    const hasTag = Array.isArray(p.categories) && p.categories.includes("promo");
+    return hasDiscount || hasTag;
+  }
+
+  function getDiscountPercent(p) {
+    if (!p.oldPrice || Number(p.oldPrice) <= Number(p.price)) return 0;
+    return Math.round(((Number(p.oldPrice) - Number(p.price)) / Number(p.oldPrice)) * 100);
+  }
+
   function loadCart() {
     try {
       const raw = localStorage.getItem("yiim_boutique_cart_v1");
@@ -304,9 +346,7 @@
   function saveCart() {
     try {
       localStorage.setItem("yiim_boutique_cart_v1", JSON.stringify(cart));
-    } catch {
-      // Ignore storage errors
-    }
+    } catch {}
   }
 
   let toastTimer = null;
@@ -342,6 +382,8 @@
           products: json.products
         };
         applyDynamicSiteImages();
+        renderWilayas();
+        renderPromotions();
         renderProducts();
         renderCart();
         if (modalProduct && productModal.classList.contains("open")) {
@@ -353,18 +395,14 @@
         }
       }
     } catch {
-      // Keep static fallback silently if server is offline
+      // Static fallback
     }
   }
 
   function applyDynamicSiteImages() {
     const s = DATA.settings || {};
-    if (s.hero_image && heroMainImg) {
-      heroMainImg.src = s.hero_image;
-    }
-    if (s.bridal_image && bridalBannerImg) {
-      bridalBannerImg.src = s.bridal_image;
-    }
+    if (s.hero_image && heroMainImg) heroMainImg.src = s.hero_image;
+    if (s.bridal_image && bridalBannerImg) bridalBannerImg.src = s.bridal_image;
     if (s.logo_image) {
       document.querySelectorAll(".js-brand-logo").forEach((img) => {
         img.src = s.logo_image;
@@ -375,6 +413,31 @@
   /* ========================================================================
      Language & i18n
      ======================================================================== */
+  function updateDeliveryModeUI() {
+    tabHome.classList.toggle("active", deliveryMode === "home");
+    tabDesk.classList.toggle("active", deliveryMode === "desk");
+    tabPickup.classList.toggle("active", deliveryMode === "pickup");
+
+    const isPickup = deliveryMode === "pickup";
+    wilayaFieldWrap.hidden = isPickup;
+    communeFieldWrap.hidden = isPickup;
+
+    if (deliveryMode === "home") {
+      deliveryModeHint.textContent = t("hintHome");
+      addressFieldLabel.textContent = t("fieldAddressHome");
+      customerAddress.placeholder = t("addressPlaceholderHome");
+    } else if (deliveryMode === "desk") {
+      deliveryModeHint.textContent = t("hintDesk");
+      addressFieldLabel.textContent = t("fieldAddressDesk");
+      customerAddress.placeholder = t("addressPlaceholderDesk");
+    } else {
+      deliveryModeHint.textContent = t("hintPickup");
+    }
+
+    renderWilayas();
+    updateCartTotals();
+  }
+
   function applyLanguage() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
@@ -392,16 +455,67 @@
     });
 
     customerName.placeholder = t("namePlaceholder");
-    customerAddress.placeholder = t("addressPlaceholder");
-
-    renderWilayas();
+    updateDeliveryModeUI();
     renderCategories();
+    renderPromotions();
     renderProducts();
     renderCart();
 
     if (modalProduct && productModal.classList.contains("open")) {
       renderProductModalContent();
     }
+  }
+
+  /* ========================================================================
+     Promotions Section
+     ======================================================================== */
+  function renderPromotions() {
+    if (!promotionsSection || !promoGrid) return;
+    const promoItems = DATA.products.filter(isProductOnPromo);
+    promotionsSection.hidden = promoItems.length === 0;
+    if (promoItems.length === 0) return;
+
+    promoGrid.innerHTML = promoItems
+      .map((p) => {
+        const stock = Number(p.stock ?? 10);
+        const isOut = stock <= 0;
+        const pct = getDiscountPercent(p);
+        const savings = p.oldPrice && p.oldPrice > p.price ? p.oldPrice - p.price : 0;
+
+        return `
+        <article class="promo-card" data-product-id="${p.id}">
+          <div class="product-media" data-action="quick-view">
+            <img src="${p.image}" onerror="this.onerror=null;this.src='assets/logo.jpg'" alt="${p.name[lang]}" loading="lazy" />
+            ${
+              isOut
+                ? `<span class="product-badge badge-out">${t("outOfStock")}</span>`
+                : `<span class="product-badge">${t("promoBadge")}</span>`
+            }
+            ${pct > 0 ? `<span class="promo-discount-tag" dir="ltr">-${pct}%</span>` : ""}
+            <button type="button" class="quick-view-btn" data-action="quick-view">${t("quickView")}</button>
+          </div>
+          <div class="product-info">
+            ${
+              savings > 0
+                ? `<span class="promo-savings">${t("promoSave").replace("{amount}", formatPrice(savings))}</span>`
+                : ""
+            }
+            <h3 class="product-name" data-action="quick-view">${p.name[lang]}</h3>
+            <p class="product-short-desc">${p.shortDesc[lang]}</p>
+            <div class="product-footer">
+              <div class="price-wrap">
+                <span class="price-now">${formatPrice(p.price)}</span>
+                ${p.oldPrice ? `<span class="price-old">${formatPrice(p.oldPrice)}</span>` : ""}
+              </div>
+              <button type="button" class="add-mini-btn" data-action="quick-add" ${isOut ? "disabled" : ""}>
+                ${isOut ? t("outOfStock") : t("addMini")}
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+      })
+      .join("");
   }
 
   /* ========================================================================
@@ -426,9 +540,11 @@
   }
 
   function getFilteredProducts() {
-    let list = DATA.products.filter(
-      (p) => activeCategory === "all" || (p.categories || []).includes(activeCategory)
-    );
+    let list = DATA.products.filter((p) => {
+      if (activeCategory === "all") return true;
+      if (activeCategory === "promo") return isProductOnPromo(p);
+      return (p.categories || []).includes(activeCategory);
+    });
 
     if (activeSort === "price-asc") {
       list = [...list].sort((a, b) => a.price - b.price);
@@ -447,6 +563,7 @@
         const stock = Number(p.stock ?? 10);
         const isOut = stock <= 0;
         const isLow = stock > 0 && stock <= lowThreshold;
+        const pct = getDiscountPercent(p);
 
         let badgeHtml = "";
         if (isOut) {
@@ -469,6 +586,7 @@
           <div class="product-media" data-action="quick-view">
             <img src="${p.image}" onerror="this.onerror=null;this.src='assets/logo.jpg'" alt="${p.name[lang]}" loading="lazy" />
             ${badgeHtml}
+            ${pct > 0 ? `<span class="promo-discount-tag" dir="ltr">-${pct}%</span>` : ""}
             <button type="button" class="quick-view-btn" data-action="quick-view">
               ${t("quickView")}
             </button>
@@ -588,7 +706,7 @@
   }
 
   /* ========================================================================
-     Cart & Checkout
+     Cart, Wilayas (Home / Stop Desk) & Checkout
      ======================================================================== */
   function getProductQtyInCart(productId) {
     return cart
@@ -603,8 +721,7 @@
       return;
     }
 
-    const alreadyInCart = getProductQtyInCart(product.id);
-    if (alreadyInCart + qty > stock) {
+    if (getProductQtyInCart(product.id) + qty > stock) {
       showToast(t("toastMaxStock"));
       return;
     }
@@ -648,29 +765,36 @@
     }
 
     item.qty += delta;
-    if (item.qty <= 0) {
-      cart.splice(idx, 1);
-    }
+    if (item.qty <= 0) cart.splice(idx, 1);
     saveCart();
     renderCart();
   }
 
+  function getWilayaFeeForMode(w, mode) {
+    if (!w) return mode === "desk" ? 450 : 650;
+    if (mode === "desk") return Number(w.deskFee ?? w.fee ?? 450);
+    return Number(w.homeFee ?? w.fee ?? 650);
+  }
+
   function renderWilayas() {
     const previous = customerWilaya.value || "29";
+    const modeForLabel = deliveryMode === "desk" ? "desk" : "home";
     customerWilaya.innerHTML = DATA.wilayas
-      .map(
-        (w) =>
-          `<option value="${w.code}">${w[lang]} (${w.fee} ${t("currency")})</option>`
-      )
+      .map((w) => {
+        const fee = getWilayaFeeForMode(w, modeForLabel);
+        return `<option value="${w.code}">${w[lang]} (${fee} ${t("currency")})</option>`;
+      })
       .join("");
-    customerWilaya.value = previous;
+    if (DATA.wilayas.some((w) => w.code === previous)) {
+      customerWilaya.value = previous;
+    }
   }
 
   function getSelectedShippingFee() {
     if (cart.length === 0 || deliveryMode === "pickup") return 0;
     const code = customerWilaya.value || "29";
     const found = DATA.wilayas.find((w) => w.code === code);
-    return found ? found.fee : 500;
+    return getWilayaFeeForMode(found, deliveryMode);
   }
 
   function getCartSubtotal() {
@@ -681,13 +805,11 @@
   }
 
   function renderCart() {
-    // Filter out items whose products were removed
     cart = cart.filter((item) => DATA.products.some((p) => p.id === item.productId));
     const count = cart.reduce((sum, i) => sum + i.qty, 0);
     cartBadge.textContent = String(count);
 
-    const isSuccessVisible = !orderSuccessState.hidden;
-    if (isSuccessVisible) return;
+    if (!orderSuccessState.hidden) return;
 
     const isEmpty = cart.length === 0;
     cartEmptyState.hidden = !isEmpty;
@@ -764,6 +886,7 @@
     const name = customerName.value.trim();
     const phone = customerPhone.value.trim();
     const digitsOnly = phone.replace(/\D/g, "");
+    const addr = customerAddress.value.trim();
 
     if (name.length < 2 || digitsOnly.length < 9) {
       formError.textContent = t("errorRequired");
@@ -771,9 +894,14 @@
       return;
     }
 
+    if (deliveryMode === "home" && addr.length < 3) {
+      formError.textContent = t("errorAddressRequired");
+      formError.hidden = false;
+      return;
+    }
+
     formError.hidden = true;
     const wilayaObj = DATA.wilayas.find((w) => w.code === customerWilaya.value);
-    const addr = customerAddress.value.trim();
 
     let ref = `YIIM-${Math.floor(1000 + Math.random() * 9000)}`;
     let subtotal = getCartSubtotal();
@@ -793,7 +921,6 @@
       };
     });
 
-    // Persist order in SQLite database if backend API is connected
     if (isApiConnected) {
       submitOrderBtn.disabled = true;
       submitOrderBtn.textContent = t("submittingOrder");
@@ -820,8 +947,6 @@
         if (!res.ok) {
           formError.textContent = data.error || t("errorRequired");
           formError.hidden = false;
-          submitOrderBtn.disabled = false;
-          submitOrderBtn.textContent = t("confirmOrderBtn");
           return;
         }
         if (data.order) {
@@ -836,8 +961,6 @@
             ? "Erreur de connexion au serveur. Veuillez réessayer."
             : "تعذر الاتصال بالخادم، يرجى المحاولة مجدداً.";
         formError.hidden = false;
-        submitOrderBtn.disabled = false;
-        submitOrderBtn.textContent = t("confirmOrderBtn");
         return;
       } finally {
         submitOrderBtn.disabled = false;
@@ -850,6 +973,20 @@
         `${index + 1}. ${item.name} (${item.colorName} / ${item.size}) × ${item.qty} = ${formatPrice(item.price * item.qty)}`
     );
 
+    const deliverySummaryAr =
+      deliveryMode === "pickup"
+        ? "الاستلام: من المحل (La Gard D، معسكر) — مجاني"
+        : deliveryMode === "desk"
+        ? `التوصيل للمكتب (Stop Desk): ${wilayaObj ? wilayaObj.ar : ""}${addr ? " - " + addr : ""} (${formatPrice(shipping)})`
+        : `التوصيل إلى المنزل: ${wilayaObj ? wilayaObj.ar : ""} - ${addr} (${formatPrice(shipping)})`;
+
+    const deliverySummaryFr =
+      deliveryMode === "pickup"
+        ? "Mode : Retrait en boutique (La Gard D, Mascara) — Gratuit"
+        : deliveryMode === "desk"
+        ? `Livraison Stop Desk : ${wilayaObj ? wilayaObj.fr : ""}${addr ? " - " + addr : ""} (${formatPrice(shipping)})`
+        : `Livraison à domicile : ${wilayaObj ? wilayaObj.fr : ""} - ${addr} (${formatPrice(shipping)})`;
+
     const msg =
       lang === "ar"
         ? [
@@ -860,9 +997,7 @@
             "",
             `الاسم: ${name}`,
             `الهاتف: ${phone}`,
-            deliveryMode === "pickup"
-              ? `الاستلام: من المحل (La Gard D، معسكر) — مجاني`
-              : `التوصيل: ${wilayaObj ? wilayaObj.ar : ""}${addr ? " - " + addr : ""} (${formatPrice(shipping)})`,
+            deliverySummaryAr,
             `الإجمالي: ${formatPrice(total)}`
           ].join("\n")
         : [
@@ -873,16 +1008,13 @@
             "",
             `Nom : ${name}`,
             `Téléphone : ${phone}`,
-            deliveryMode === "pickup"
-              ? `Mode : Retrait en boutique (La Gard D, Mascara) — Gratuit`
-              : `Livraison : ${wilayaObj ? wilayaObj.fr : ""}${addr ? " - " + addr : ""} (${formatPrice(shipping)})`,
+            deliverySummaryFr,
             `Total : ${formatPrice(total)}`
           ].join("\n");
 
     orderRefCode.textContent = `${t("orderRefPrefix")} ${ref}`;
     sendWhatsappOrderLink.href = buildWhatsappUrl(msg);
 
-    // Reset cart & refresh stock from API
     cart = [];
     saveCart();
     cartBadge.textContent = "0";
@@ -892,9 +1024,7 @@
     drawerFooter.hidden = true;
     orderSuccessState.hidden = false;
 
-    if (isApiConnected) {
-      syncFromApi();
-    }
+    if (isApiConnected) syncFromApi();
   }
 
   /* ========================================================================
@@ -938,6 +1068,15 @@
     renderProducts();
   });
 
+  if (viewAllPromosBtn) {
+    viewAllPromosBtn.addEventListener("click", () => {
+      activeCategory = "promo";
+      renderCategories();
+      renderProducts();
+      $("catalog").scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
   filterBridalBtn.addEventListener("click", () => {
     activeCategory = "bridal";
     renderCategories();
@@ -945,7 +1084,7 @@
     $("catalog").scrollIntoView({ behavior: "smooth" });
   });
 
-  productGrid.addEventListener("click", (e) => {
+  function handleProductCardClick(e) {
     const card = e.target.closest("[data-product-id]");
     if (!card) return;
     const productId = card.getAttribute("data-product-id");
@@ -959,7 +1098,10 @@
       const prod = DATA.products.find((p) => p.id === productId);
       if (prod) addToCart(prod, 0, 0, 1);
     }
-  });
+  }
+
+  productGrid.addEventListener("click", handleProductCardClick);
+  if (promoGrid) promoGrid.addEventListener("click", handleProductCardClick);
 
   // Modal interactions
   closeProductModalBtn.addEventListener("click", closeProductModal);
@@ -1039,11 +1181,7 @@
   document.querySelectorAll('input[name="deliveryMode"]').forEach((radio) => {
     radio.addEventListener("change", (e) => {
       deliveryMode = e.target.value;
-      tabDelivery.classList.toggle("active", deliveryMode === "delivery");
-      tabPickup.classList.toggle("active", deliveryMode === "pickup");
-      wilayaFieldWrap.hidden = deliveryMode === "pickup";
-      communeFieldWrap.hidden = deliveryMode === "pickup";
-      updateCartTotals();
+      updateDeliveryModeUI();
     });
   });
 
@@ -1066,7 +1204,7 @@
     }
   });
 
-  // Initialize & hydrate from SQLite API
+  // Boot
   applyLanguage();
   syncFromApi();
 })();
