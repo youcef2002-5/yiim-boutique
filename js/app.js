@@ -268,7 +268,10 @@
   const categoryBar = $("categoryBar");
   const subcategoryBar = $("subcategoryBar");
   const productGrid = $("productGrid");
-  const sortSelect = $("sortSelect");
+  const customSort = $("customSort");
+  const sortTrigger = $("sortTrigger");
+  const sortMenu = $("sortMenu");
+  const sortCurrentLabel = $("sortCurrentLabel");
   const filterBridalBtn = $("filterBridalBtn");
   const heroMainImg = $("heroMainImg");
   const bridalBannerImg = $("bridalBannerImg");
@@ -507,6 +510,7 @@
     customerName.placeholder = t("namePlaceholder");
     applyDynamicSiteImages();
     updateDeliveryModeUI();
+    updateSortUI();
     renderCategories();
     renderPromotions();
     renderProducts();
@@ -1262,10 +1266,45 @@
     });
   }
 
-  sortSelect.addEventListener("change", (e) => {
-    activeSort = e.target.value;
-    renderProducts();
-  });
+  function updateSortUI() {
+    if (!sortMenu || !sortCurrentLabel) return;
+    const keyMap = {
+      featured: "sortFeatured",
+      "price-asc": "sortPriceAsc",
+      "price-desc": "sortPriceDesc"
+    };
+    sortCurrentLabel.textContent = t(keyMap[activeSort] || "sortFeatured");
+    sortMenu.querySelectorAll("[data-sort-val]").forEach((btn) => {
+      const isSelected = btn.getAttribute("data-sort-val") === activeSort;
+      btn.classList.toggle("active", isSelected);
+      btn.setAttribute("aria-selected", String(isSelected));
+    });
+  }
+
+  if (customSort && sortTrigger && sortMenu) {
+    sortTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = customSort.classList.toggle("open");
+      sortTrigger.setAttribute("aria-expanded", String(open));
+    });
+
+    sortMenu.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-sort-val]");
+      if (!btn) return;
+      activeSort = btn.getAttribute("data-sort-val");
+      updateSortUI();
+      renderProducts();
+      customSort.classList.remove("open");
+      sortTrigger.setAttribute("aria-expanded", "false");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!customSort.contains(e.target)) {
+        customSort.classList.remove("open");
+        sortTrigger.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
 
   if (navPromoLink) {
     navPromoLink.addEventListener("click", (e) => {
@@ -1416,6 +1455,10 @@
     if (e.key === "Escape") {
       if (productModal.classList.contains("open")) closeProductModal();
       if (cartDrawer.classList.contains("open")) closeCartDrawer();
+      if (customSort && customSort.classList.contains("open")) {
+        customSort.classList.remove("open");
+        sortTrigger.setAttribute("aria-expanded", "false");
+      }
     }
   });
 
