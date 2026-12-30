@@ -11,7 +11,7 @@
 
   let DATA = {
     store: FALLBACK_DATA.store,
-    settings: { low_stock_threshold: "3" },
+    settings: FALLBACK_DATA.settings || { low_stock_threshold: "3" },
     categories: FALLBACK_DATA.categories,
     wilayas: FALLBACK_DATA.wilayas,
     products: FALLBACK_DATA.products.map((p) => ({ ...p, stock: p.stock ?? 10 }))
@@ -47,6 +47,9 @@
       promoBadge: "تخفيض",
       catalogKicker: "التشكيلة المختارة",
       catalogTitle: "أحدث موديلات YIIM Boutique",
+      allInCategory: "الكل في {name}",
+      subcatPrefix: "اختيارات {name}:",
+      emptyCategory: "لا توجد منتجات مضافة في هذه الخانة حالياً.",
       sortLabel: "ترتيب حسب",
       sortFeatured: "الأبرز",
       sortPriceAsc: "السعر: من الأقل للأعلى",
@@ -151,6 +154,9 @@
       promoBadge: "Promo",
       catalogKicker: "Sélection du moment",
       catalogTitle: "Nouveautés YIIM Boutique",
+      allInCategory: "Tout ({name})",
+      subcatPrefix: "Options {name} :",
+      emptyCategory: "Aucun article dans cette catégorie pour le moment.",
       sortLabel: "Trier par",
       sortFeatured: "Populaires",
       sortPriceAsc: "Prix : croissant",
@@ -233,6 +239,7 @@
   // State
   let lang = "ar";
   let activeCategory = "all";
+  let activeSubcategory = null;
   let activeSort = "featured";
   let deliveryMode = "home"; // "home" | "desk" | "pickup"
   let cart = loadCart();
@@ -254,6 +261,7 @@
   const promoGrid = $("promoGrid");
   const viewAllPromosBtn = $("viewAllPromosBtn");
   const categoryBar = $("categoryBar");
+  const subcategoryBar = $("subcategoryBar");
   const productGrid = $("productGrid");
   const sortSelect = $("sortSelect");
   const filterBridalBtn = $("filterBridalBtn");
@@ -463,6 +471,7 @@
     });
 
     customerName.placeholder = t("namePlaceholder");
+    applyDynamicSiteImages();
     updateDeliveryModeUI();
     renderCategories();
     renderPromotions();
@@ -538,13 +547,20 @@
     const hasPromos = DATA.products.some(isProductOnPromo);
     if (!hasPromos && activeCategory === "promo") {
       activeCategory = "all";
+      activeSubcategory = null;
     }
     const visibleCategories = DATA.categories.filter(
       (cat) => cat.id !== "promo" || hasPromos
     );
+    if (!visibleCategories.some((c) => c.id === activeCategory)) {
+      activeCategory = "all";
+      activeSubcategory = null;
+    }
+
     categoryBar.innerHTML = visibleCategories
-      .map(
-        (cat) => `
+      .map((cat) => {
+        const hasChildren = Array.isArray(cat.children) && cat.children.length > 0;
+        return `
       <button
         type="button"
         role="tab"
@@ -552,18 +568,70 @@
         class="cat-pill ${activeCategory === cat.id ? "active" : ""}"
         data-category="${cat.id}"
       >
-        ${cat[lang]}
+        ${cat[lang]}${hasChildren ? '<span class="cat-has-sub-dot" aria-hidden="true">▾</span>' : ""}
       </button>
-    `
-      )
+    `;
+      })
       .join("");
+
+    renderSubcategories();
+  }
+
+  function renderSubcategories() {
+    if (!subcategoryBar) return;
+    const current = DATA.categories.find((c) => c.id === activeCategory);
+    const children = current && Array.isArray(current.children) ? current.children : [];
+
+    if (children.length === 0) {
+      activeSubcategory = null;
+      subcategoryBar.hidden = true;
+      subcategoryBar.innerHTML = "";
+      return;
+    }
+
+    if (activeSubcategory && !children.some((ch) => ch.id === activeSubcategory)) {
+      activeSubcategory = null;
+    }
+
+    subcategoryBar.hidden = false;
+    subcategoryBar.innerHTML = `
+      <span class="subcat-label">${t("subcatPrefix").replace("{name}", current[lang])}</span>
+      <button
+        type="button"
+        role="tab"
+        aria-selected="${activeSubcategory === null}"
+        class="subcat-pill ${activeSubcategory === null ? "active" : ""}"
+        data-subcategory=""
+      >${t("allInCategory").replace("{name}", current[lang])}</button>
+      ${children
+        .map(
+          (ch) => `
+        <button
+          type="button"
+          role="tab"
+          aria-selected="${activeSubcategory === ch.id}"
+          class="subcat-pill ${activeSubcategory === ch.id ? "active" : ""}"
+          data-subcategory="${ch.id}"
+        >${ch[lang]}</button>
+      `
+        )
+        .join("")}
+    `;
   }
 
   function getFilteredProducts() {
+    const activeCatObj = DATA.categories.find((c) => c.id === activeCategory);
+    const childIds =
+      activeCatObj && Array.isArray(activeCatObj.children)
+        ? activeCatObj.children.map((ch) => ch.id)
+        : [];
+
     let list = DATA.products.filter((p) => {
+      const pCats = p.categories || [];
       if (activeCategory === "all") return true;
       if (activeCategory === "promo") return isProductOnPromo(p);
-      return (p.categories || []).includes(activeCategory);
+      if (activeSubcategory) return pCats.includes(activeSubcategory);
+      return pCats.includes(activeCategory) || childIds.some((cid) => pCats.includes(cid));
     });
 
     if (activeSort === "price-asc") {
@@ -577,6 +645,11 @@
   function renderProducts() {
     const items = getFilteredProducts();
     const lowThreshold = getLowStockThreshold();
+
+    if (items.length === 0) {
+      productGrid.innerHTML = `<div class="empty-catalog-msg">${t("emptyCategory")}</div>`;
+      return;
+    }
 
     productGrid.innerHTML = items
       .map((p) => {
@@ -1079,9 +1152,21 @@
     const btn = e.target.closest("[data-category]");
     if (!btn) return;
     activeCategory = btn.getAttribute("data-category");
+    activeSubcategory = null;
     renderCategories();
     renderProducts();
   });
+
+  if (subcategoryBar) {
+    subcategoryBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-subcategory]");
+      if (!btn) return;
+      const val = btn.getAttribute("data-subcategory");
+      activeSubcategory = val ? val : null;
+      renderSubcategories();
+      renderProducts();
+    });
+  }
 
   sortSelect.addEventListener("change", (e) => {
     activeSort = e.target.value;
