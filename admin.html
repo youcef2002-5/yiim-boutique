@@ -92,6 +92,9 @@
         <button type="button" class="tab-btn" data-tab="products" role="tab" aria-selected="false">
           المنتجات والصور والمخزون <span class="tab-count" id="tabProductsCount">0</span>
         </button>
+        <button type="button" class="tab-btn" data-tab="shipping" role="tab" aria-selected="false">
+          أسعار التوصيل <span class="tab-count">69</span>
+        </button>
         <button type="button" class="tab-btn" data-tab="settings" role="tab" aria-selected="false">
           🔒 صور الموقع والإعدادات
         </button>
@@ -121,13 +124,55 @@
             <button type="button" class="btn btn-primary" id="addProductBtn">+ إضافة منتج جديد</button>
             <label class="checkbox-pill">
               <input type="checkbox" id="lowStockOnlyCheck" />
-              <span>إظهار المخزون المنخفض / المنتهي فقط</span>
+              <span>مخزون منخفض / منتهي فقط</span>
+            </label>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="promoOnlyCheck" />
+              <span>التخفيضات (Promotion) فقط</span>
             </label>
           </div>
           <input type="search" id="productSearch" class="search-input" placeholder="ابحث عن منتج..." />
         </div>
 
         <div class="products-admin-grid" id="productsAdminGrid"></div>
+      </section>
+
+      <!-- TAB: SHIPPING PRICES (69 WILAYAS) -->
+      <section class="tab-panel" id="tab-shipping" hidden>
+        <div class="panel-card shipping-panel">
+          <div class="shipping-head-row">
+            <div>
+              <h2 class="panel-title">إدارة أسعار التوصيل (69 ولاية)</h2>
+              <p class="panel-desc">عدّل سعر التوصيل إلى المنزل وسعر التوصيل إلى المكتب (Stop Desk) لكل ولاية وسيتم تحديث المتجر فوراً.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="saveAllShippingBtn">حفظ جميع أسعار التوصيل</button>
+          </div>
+
+          <div class="shipping-toolbar">
+            <input type="search" id="shippingSearch" class="search-input" placeholder="ابحث برقم أو اسم الولاية..." />
+            <div class="bulk-shipping-box">
+              <span>تعديل جماعي سريع:</span>
+              <input type="number" id="bulkHomeFee" min="0" step="50" placeholder="للمنزل (دج)" />
+              <input type="number" id="bulkDeskFee" min="0" step="50" placeholder="للمكتب (دج)" />
+              <button type="button" class="btn btn-outline btn-sm" id="applyBulkShippingBtn">تطبيق على الكل</button>
+            </div>
+          </div>
+
+          <div class="shipping-table-wrap">
+            <table class="shipping-table">
+              <thead>
+                <tr>
+                  <th>الولاية</th>
+                  <th>توصيل إلى المنزل (دج)</th>
+                  <th>توصيل للمكتب / Stop Desk (دج)</th>
+                  <th>الحالة</th>
+                  <th>حفظ</th>
+                </tr>
+              </thead>
+              <tbody id="shippingTableBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- TAB 3: SITE IMAGES & SETTINGS (Password Protected) -->
@@ -289,7 +334,7 @@
             <input type="number" id="editPrice" min="0" required placeholder="2200" />
           </div>
           <div class="field">
-            <label for="editOldPrice">السعر القديم (اختياري)</label>
+            <label for="editOldPrice">السعر قبل التخفيض (للـ Promotion)</label>
             <input type="number" id="editOldPrice" min="0" placeholder="2600" />
           </div>
           <div class="field">
@@ -297,6 +342,8 @@
             <input type="number" id="editStock" min="0" required value="10" />
           </div>
         </div>
+
+        <div class="promo-preview-bar" id="editPromoPreview" hidden></div>
 
         <div class="form-grid-2">
           <div class="field">
