@@ -645,6 +645,105 @@ img { max-width: 100%; display: block; }
   gap: 0.45rem;
 }
 
+.promo-tag-admin {
+  display: inline-block;
+  margin-inline-start: 0.4rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.promo-preview-bar {
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: #fdecef;
+  color: #b92642;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Shipping Prices Manager Table */
+.shipping-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.1rem;
+}
+
+.shipping-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.1rem;
+}
+
+.bulk-shipping-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.bulk-shipping-box input {
+  width: 118px;
+  height: 38px;
+  padding: 0 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  text-align: center;
+}
+
+.shipping-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.shipping-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.shipping-table th {
+  text-align: start;
+  padding: 0.85rem 0.9rem;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.shipping-table td {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.shipping-table tr:last-child td { border-bottom: none; }
+
+.shipping-fee-input {
+  width: 106px;
+  height: 36px;
+  padding: 0 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  text-align: center;
+  font-weight: 700;
+}
+
+.shipping-fee-input:focus { border-color: var(--accent); outline: none; }
+
 /* Settings Lock Gate & Grid */
 .settings-lock-wrap {
   display: flex;
