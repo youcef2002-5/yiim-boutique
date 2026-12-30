@@ -232,6 +232,113 @@ button {
   font-weight: 700;
 }
 
+/* Header Collection Dropdown */
+.nav-dropdown {
+  position: relative;
+}
+
+.nav-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: none;
+  background: transparent;
+  padding: 0.25rem 0;
+}
+
+.nav-caret {
+  transition: transform var(--transition);
+}
+
+.nav-dropdown.open .nav-caret,
+.nav-dropdown:hover .nav-caret {
+  transform: rotate(180deg);
+}
+
+.nav-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  inset-inline-start: 0;
+  min-width: 230px;
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 0.55rem;
+  box-shadow: var(--shadow-card);
+  display: none;
+  flex-direction: column;
+  gap: 0.18rem;
+  z-index: 80;
+}
+
+/* Invisible hover bridge so cursor never loses hover moving down */
+.nav-dropdown-menu::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  inset-inline: 0;
+  height: 14px;
+}
+
+.nav-dropdown.open .nav-dropdown-menu {
+  display: flex;
+}
+
+@media (hover: hover) and (min-width: 721px) {
+  .nav-dropdown:hover .nav-dropdown-menu {
+    display: flex;
+  }
+}
+
+.nav-dd-item {
+  width: 100%;
+  text-align: start;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background var(--transition), color var(--transition);
+}
+
+.nav-dd-item:hover {
+  background: var(--bg-soft);
+  color: var(--accent-dark);
+}
+
+.nav-dd-item.is-promo {
+  color: #b92642;
+}
+
+.nav-dd-subwrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.15rem 0.85rem 0.45rem;
+}
+
+.nav-dd-sub {
+  padding: 0.22rem 0.68rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-soft);
+  background: var(--bg-soft);
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+
+.nav-dd-sub:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #ffffff;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -1993,6 +2100,23 @@ html[dir="ltr"] .toast.show {
 
   .main-nav.open {
     display: flex;
+  }
+
+  .nav-dropdown {
+    width: 100%;
+  }
+
+  .nav-dropdown-menu {
+    position: static;
+    box-shadow: none;
+    border-color: var(--accent-soft);
+    background: var(--bg-soft);
+    margin-top: 0.45rem;
+    min-width: 100%;
+  }
+
+  .nav-dropdown-menu::before {
+    display: none;
   }
 
   .menu-toggle {
