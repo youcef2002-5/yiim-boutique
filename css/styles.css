@@ -703,8 +703,9 @@ html[lang="fr"] .section-title {
 
 .promo-discount-tag {
   position: absolute;
-  top: 12px;
-  inset-inline-end: 12px;
+  top: 14px;
+  left: 14px;
+  right: auto;
   padding: 0.28rem 0.7rem;
   border-radius: var(--radius-pill);
   background: #b92642;
@@ -713,6 +714,11 @@ html[lang="fr"] .section-title {
   font-size: 0.78rem;
   font-weight: 700;
   box-shadow: 0 6px 16px rgba(185, 38, 66, 0.28);
+}
+
+html[dir="ltr"] .promo-discount-tag {
+  left: auto;
+  right: 14px;
 }
 
 .promo-savings {
