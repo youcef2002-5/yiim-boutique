@@ -382,9 +382,38 @@
   }
 
   async function syncFromApi() {
-    if (isStaticOnlyHost()) {
+    if (window.location.protocol === "file:") {
       return false;
     }
+
+    // On GitHub Pages (static host), load fresh cache-busted data/storefront.json
+    if (window.location.hostname.endsWith("github.io")) {
+      try {
+        const res = await fetch(`data/storefront.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return false;
+        const json = await res.json();
+        if (json && Array.isArray(json.products)) {
+          DATA = {
+            store: json.store || DATA.store,
+            settings: json.settings || DATA.settings,
+            categories: json.categories || DATA.categories,
+            wilayas: json.wilayas || DATA.wilayas,
+            products: json.products
+          };
+          applyDynamicSiteImages();
+          renderWilayas();
+          renderCategories();
+          renderPromotions();
+          renderProducts();
+          renderCart();
+          return true;
+        }
+      } catch {
+        return false;
+      }
+      return false;
+    }
+
     try {
       const res = await fetch("/api/storefront", { cache: "no-store" });
       if (!res.ok) return false;
@@ -1390,9 +1419,9 @@
     }
   });
 
-  // Boot: hydrate from SQLite API first on live server so deleted/non-promo static fallback never flashes
+  // Boot: hydrate live SQLite API (localhost) or fresh storefront.json (GitHub Pages) before final render
   (async function boot() {
-    if (!isStaticOnlyHost()) {
+    if (window.location.protocol !== "file:") {
       await syncFromApi();
     }
     applyLanguage();
