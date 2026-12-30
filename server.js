@@ -204,7 +204,7 @@ async function handleRequest(req, res) {
       return sendJson(res, 200, {
         store: DB.SEED.store,
         settings: DB.getSettingsMap(),
-        categories: DB.SEED.categories,
+        categories: DB.listStorefrontCategories(),
         wilayas: DB.listWilayas({ includeDisabled: false }),
         products: DB.listProducts({ includeInactive: false })
       });
@@ -354,7 +354,31 @@ async function handleRequest(req, res) {
         }
       }
 
-      // Editable 58-Wilaya Shipping Rates (Home Delivery & Stop Desk)
+      // Dynamic Categories & Sub-Categories CRUD
+      if (method === "POST" && pathname === "/api/admin/categories") {
+        const body = await readJsonBody(req);
+        const categoriesTree = DB.createCategory({
+          nameAr: body.nameAr,
+          nameFr: body.nameFr,
+          parentId: body.parentId || null
+        });
+        return sendJson(res, 201, {
+          categoriesTree,
+          categories: DB.listStorefrontCategories()
+        });
+      }
+
+      const catMatch = pathname.match(/^\/api\/admin\/categories\/([^/]+)$/);
+      if (method === "DELETE" && catMatch) {
+        const categoriesTree = DB.deleteCategory(catMatch[1]);
+        if (!categoriesTree) return sendJson(res, 404, { error: "الخانة غير موجودة." });
+        return sendJson(res, 200, {
+          categoriesTree,
+          categories: DB.listStorefrontCategories()
+        });
+      }
+
+      // Editable 69-Wilaya Shipping Rates (Home Delivery & Stop Desk)
       if (method === "PUT" && pathname === "/api/admin/shipping") {
         const body = await readJsonBody(req);
         const wilayas = DB.updateWilayaShipping(body.wilayas || body);
